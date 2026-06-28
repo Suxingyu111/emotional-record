@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "时光日历",
+  "usingComponents": {
+    "sixu-modal": "../../components/sixu-modal/index"
+  }
+}

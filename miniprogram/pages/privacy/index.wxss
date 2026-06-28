@@ -1,0 +1,267 @@
+.privacy-page {
+  padding-bottom: 86rpx;
+}
+
+.privacy-title-row {
+  display: grid;
+  grid-template-columns: 56rpx minmax(0, 1fr) 56rpx;
+  align-items: center;
+}
+
+.privacy-title-row .page-title {
+  margin-top: 0;
+  text-align: center;
+  font-size: 34rpx;
+}
+
+.privacy-back {
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 44rpx;
+  color: #2f2925;
+  font-size: 46rpx;
+  text-align: center;
+}
+
+.privacy-title-spacer {
+  width: 56rpx;
+  height: 1rpx;
+}
+
+.privacy-lead {
+  margin-top: 32rpx;
+  text-align: center;
+  color: #75685f;
+  line-height: 1.65;
+  font-size: 25rpx;
+}
+
+.soft-panel {
+  margin-bottom: 24rpx;
+}
+
+.status-row,
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.status-row > view:nth-child(2),
+.setting-row > view:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-row + .setting-row {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(222, 199, 174, 0.48);
+}
+
+.setting-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18rpx;
+  width: 100%;
+  min-width: 0;
+  margin-top: 24rpx;
+}
+
+.setting-actions .secondary-button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.status-title {
+  margin-bottom: 8rpx;
+  color: #2f2925;
+  font-weight: 800;
+}
+
+.status-shield {
+  width: 92rpx;
+  height: 92rpx;
+  flex: 0 0 92rpx;
+}
+
+.status-icon {
+  position: relative;
+  flex: 0 0 72rpx;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 24rpx;
+  background: rgba(156, 79, 69, 0.1);
+}
+
+.status-icon::before {
+  content: "";
+  position: absolute;
+  left: 20rpx;
+  top: 18rpx;
+  width: 32rpx;
+  height: 36rpx;
+  border: 3rpx solid #9c4f45;
+  border-radius: 16rpx;
+}
+
+.status-icon view {
+  position: absolute;
+  left: 31rpx;
+  top: 33rpx;
+  width: 9rpx;
+  height: 9rpx;
+  border-radius: 50%;
+  background: #9c4f45;
+}
+
+.status-icon.is-ok {
+  background: rgba(111, 177, 132, 0.12);
+}
+
+.status-icon.is-ok::before {
+  border-color: #6fb184;
+}
+
+.status-icon.is-ok view {
+  background: #6fb184;
+}
+
+.status-panel {
+  border-color: rgba(111, 177, 132, 0.32);
+  border-radius: 20rpx;
+  padding: 26rpx 28rpx;
+  background: linear-gradient(135deg, rgba(229, 245, 232, 0.98), rgba(250, 255, 250, 0.88));
+}
+
+.status-arrow {
+  color: #6f8f78;
+  font-size: 50rpx;
+  line-height: 1;
+}
+
+.privacy-section-title {
+  margin: 36rpx 0 18rpx;
+  color: #2f2925;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.info-panel {
+  margin-bottom: 24rpx;
+}
+
+.info-line {
+  margin-top: 18rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  color: #75685f;
+  line-height: 1.7;
+}
+
+.info-dot {
+  flex: 0 0 14rpx;
+  width: 14rpx;
+  height: 14rpx;
+  margin-top: 16rpx;
+  border-radius: 50%;
+  background: #8a8a8a;
+}
+
+.setting-panel {
+  padding: 0 28rpx;
+}
+
+.setting-panel .setting-row {
+  min-height: 100rpx;
+}
+
+.danger-panel {
+  min-height: 112rpx;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  border-color: rgba(156, 79, 69, 0.28);
+  background: rgba(255, 243, 240, 0.82);
+}
+
+.data-action-panel {
+  padding: 0 28rpx;
+}
+
+.data-action-row {
+  min-height: 116rpx;
+  display: grid;
+  grid-template-columns: 54rpx minmax(0, 1fr) 34rpx;
+  align-items: center;
+  gap: 22rpx;
+}
+
+.data-action-row + .data-action-row {
+  border-top: 1rpx solid rgba(222, 199, 174, 0.58);
+}
+
+.action-icon {
+  width: 48rpx;
+  height: 48rpx;
+  flex: 0 0 48rpx;
+}
+
+.row-arrow {
+  color: #8a7a70;
+  font-size: 42rpx;
+  line-height: 1;
+}
+
+.danger-text {
+  margin-top: 8rpx;
+  color: #75685f;
+  line-height: 1.45;
+  font-size: 24rpx;
+}
+
+.action-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.export-mark,
+.danger-mark {
+  flex: 0 0 50rpx;
+  width: 50rpx;
+  height: 50rpx;
+}
+
+.danger-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.destroy-small-button {
+  flex: 0 0 122rpx;
+  width: 122rpx;
+  min-height: 70rpx;
+  line-height: 70rpx;
+  border-radius: 999rpx;
+}
+
+.privacy-footnote {
+  margin-top: 18rpx;
+  text-align: center;
+  color: #a39489;
+  font-size: 23rpx;
+}
+
+.export-canvas {
+  position: fixed;
+  left: -9999rpx;
+  top: -9999rpx;
+  width: 680px;
+}

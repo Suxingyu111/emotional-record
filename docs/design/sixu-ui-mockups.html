@@ -1,0 +1,2033 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>私叙微信小程序 UI 设计图</title>
+  <style>
+    :root {
+      --paper: #fffdf8;
+      --paper-peach: #fff4e8;
+      --paper-mint: #f5fbf3;
+      --surface: #ffffff;
+      --surface-warm: #fffcf7;
+      --surface-peach: #fff7ef;
+      --surface-blue: #eef6ff;
+      --text: #2f2925;
+      --text-strong: #241f1c;
+      --text-secondary: #75685f;
+      --text-muted: #8a7a70;
+      --placeholder: #a39489;
+      --brand: #ff8a65;
+      --brand-strong: #f26f5e;
+      --warm-accent: #ffb35c;
+      --safe: #6fb184;
+      --safe-soft: #8fcaa0;
+      --safe-light: #eaf7ec;
+      --review: #6f93c4;
+      --review-soft: #91b5df;
+      --danger: #9c4f45;
+      --danger-soft: #be6657;
+      --border: rgba(242, 111, 94, 0.12);
+      --shadow-panel: 0 14px 36px rgba(242, 111, 94, 0.08);
+      --shadow-nav: 0 16px 42px rgba(242, 111, 94, 0.12);
+      --shadow-button: 0 14px 28px rgba(242, 111, 94, 0.24);
+      --mood-happy: #ffd66b;
+      --mood-relaxed: #a7deb1;
+      --mood-calm: #a9d7f5;
+      --mood-tired: #cdbaf0;
+      --mood-anxious: #ffb36b;
+      --mood-wronged: #f7b7b2;
+      --mood-irritable: #ff9a7a;
+      --mood-lost: #9bc4e8;
+      --mood-lonely: #a8bbd4;
+      --mood-numb: #d9cfc7;
+      --mood-expecting: #8edcc8;
+      --mood-pressed: #8fa4bc;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(255, 211, 161, 0.28), transparent 30%),
+        radial-gradient(circle at 92% 2%, rgba(143, 202, 160, 0.24), transparent 34%),
+        linear-gradient(145deg, #fffaf2 0%, #fffdf8 44%, #f7fbff 100%);
+    }
+
+    .board {
+      width: 1720px;
+      margin: 0 auto;
+      padding: 56px 54px 80px;
+    }
+
+    .board-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 560px;
+      gap: 44px;
+      align-items: end;
+      margin-bottom: 42px;
+    }
+
+    .eyebrow {
+      color: var(--brand-strong);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 14px 0 18px;
+      color: var(--text-strong);
+      font-size: 54px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .board-copy {
+      max-width: 860px;
+      color: var(--text-secondary);
+      font-size: 21px;
+      line-height: 1.75;
+    }
+
+    .token-panel {
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .token-title {
+      margin-bottom: 18px;
+      color: var(--text-strong);
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    .swatch {
+      min-height: 86px;
+      padding: 12px;
+      border-radius: 20px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px rgba(47, 41, 37, 0.06);
+    }
+
+    .section-title {
+      margin: 54px 0 24px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      color: var(--text-strong);
+      font-size: 34px;
+      letter-spacing: 0;
+    }
+
+    .section-title p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--text-muted);
+      font-size: 17px;
+      line-height: 1.65;
+      text-align: right;
+    }
+
+    .phone-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 375px);
+      gap: 30px;
+      align-items: start;
+    }
+
+    .phone-grid.secondary {
+      grid-template-columns: repeat(3, 375px);
+    }
+
+    .phone-card {
+      width: 375px;
+    }
+
+    .screen-label {
+      margin: 0 0 12px 12px;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .phone {
+      position: relative;
+      width: 375px;
+      height: 812px;
+      overflow: hidden;
+      border: 1px solid rgba(242, 111, 94, 0.14);
+      border-radius: 44px;
+      background:
+        linear-gradient(158deg, rgba(255, 244, 232, 0.98) 0%, rgba(255, 253, 248, 0.96) 42%, rgba(245, 251, 243, 0.94) 100%),
+        var(--paper);
+      box-shadow: 0 28px 78px rgba(242, 111, 94, 0.16);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      left: 128px;
+      top: 12px;
+      z-index: 30;
+      width: 118px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(47, 41, 37, 0.08);
+    }
+
+    .status {
+      position: relative;
+      z-index: 5;
+      height: 48px;
+      padding: 16px 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-strong);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status .signals {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .bar {
+      display: block;
+      width: 16px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--text-strong);
+      opacity: 0.82;
+    }
+
+    .app-top {
+      position: relative;
+      z-index: 4;
+      height: 42px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-strong);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .back {
+      position: absolute;
+      left: 24px;
+      color: var(--brand-strong);
+      font-size: 23px;
+      line-height: 1;
+    }
+
+    .content {
+      height: 722px;
+      overflow: hidden;
+      padding: 12px 18px 126px;
+    }
+
+    .content.no-tab {
+      padding-bottom: 28px;
+    }
+
+    .soft-panel,
+    .page-header {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+
+    .page-header {
+      min-height: 146px;
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 247, 239, 0.88)),
+        var(--surface);
+    }
+
+    .page-header::after,
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -48px;
+      bottom: 18px;
+      width: 178px;
+      height: 54px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 179, 92, 0.22), rgba(143, 202, 160, 0.18));
+      transform: rotate(-15deg);
+    }
+
+    .date {
+      color: var(--brand-strong);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .title {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      color: var(--text-strong);
+      font-size: 26px;
+      line-height: 1.18;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hero-card {
+      min-height: 186px;
+      padding: 22px;
+      background:
+        linear-gradient(138deg, rgba(255, 255, 255, 0.9), rgba(255, 244, 232, 0.92)),
+        var(--surface);
+    }
+
+    .hero-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .private-badge,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 0 12px;
+      border: 1px solid rgba(255, 138, 101, 0.14);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--safe);
+    }
+
+    .phrase-card {
+      position: relative;
+      z-index: 2;
+      margin-top: 24px;
+      padding: 14px;
+      border-radius: 18px;
+      display: flex;
+      gap: 12px;
+      background: rgba(255, 252, 247, 0.78);
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.58;
+    }
+
+    .phrase-line {
+      flex: 0 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--brand), var(--safe-soft));
+    }
+
+    .panel {
+      margin-top: 14px;
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .kicker {
+      margin-bottom: 5px;
+      color: var(--warm-accent);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .panel-title {
+      color: var(--text-strong);
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .note {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mood-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .mood {
+      position: relative;
+      height: 74px;
+      padding: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      border-radius: 20px;
+      color: var(--text-strong);
+      font-weight: 900;
+      box-shadow: inset 0 0 0 1px rgba(47, 41, 37, 0.04);
+    }
+
+    .mood.active {
+      border-color: rgba(242, 111, 94, 0.52);
+      box-shadow: 0 10px 22px rgba(242, 111, 94, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .mood small {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      color: rgba(47, 41, 37, 0.58);
+      font-size: 11px;
+    }
+
+    .mood::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      bottom: -18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .tag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      min-height: 34px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 138, 101, 0.15);
+      border-radius: 999px;
+      background: rgba(255, 247, 239, 0.86);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tag.selected {
+      border-color: rgba(111, 177, 132, 0.14);
+      background: linear-gradient(135deg, var(--safe), var(--safe-soft));
+      color: #fff;
+    }
+
+    .journal {
+      min-height: 112px;
+      padding: 15px;
+      border-radius: 18px;
+      color: var(--placeholder);
+      font-size: 13px;
+      line-height: 1.7;
+      background:
+        linear-gradient(rgba(255, 252, 247, 0.92), rgba(255, 252, 247, 0.92)),
+        repeating-linear-gradient(180deg, transparent 0, transparent 28px, rgba(255, 138, 101, 0.08) 29px);
+    }
+
+    .primary-button,
+    .secondary-button,
+    .danger-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .primary-button {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+      box-shadow: var(--shadow-button);
+    }
+
+    .secondary-button {
+      color: var(--brand-strong);
+      border: 1px solid rgba(255, 138, 101, 0.22);
+      background: rgba(255, 247, 239, 0.88);
+    }
+
+    .danger-button {
+      color: #fff;
+      background: linear-gradient(135deg, var(--danger), var(--danger-soft));
+    }
+
+    .save-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 84px;
+      z-index: 20;
+      padding: 12px 18px 20px;
+      background: linear-gradient(180deg, rgba(255, 253, 248, 0), rgba(255, 253, 248, 0.94) 38%, var(--paper) 100%);
+    }
+
+    .tab-shell {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 22;
+      padding: 10px 18px 16px;
+      background: linear-gradient(180deg, rgba(255, 253, 248, 0), rgba(255, 253, 248, 0.92) 34%, var(--paper) 100%);
+    }
+
+    .tabbar {
+      min-height: 68px;
+      padding: 7px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-nav);
+    }
+
+    .tab {
+      min-height: 52px;
+      border-radius: 19px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      gap: 3px;
+    }
+
+    .tab.active {
+      color: var(--brand-strong);
+      background: linear-gradient(180deg, #fff7ef, #ffe5d7);
+    }
+
+    .tab-icon {
+      position: relative;
+      width: 22px;
+      height: 22px;
+    }
+
+    .tab-icon::before,
+    .tab-icon::after {
+      content: "";
+      position: absolute;
+      border-color: currentColor;
+      background: currentColor;
+    }
+
+    .icon-record::before {
+      left: 5px;
+      top: 2px;
+      width: 12px;
+      height: 17px;
+      border: 2px solid currentColor;
+      border-radius: 8px;
+      background: transparent;
+    }
+
+    .icon-record::after {
+      left: 9px;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .icon-calendar::before {
+      left: 3px;
+      top: 5px;
+      width: 16px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-radius: 6px;
+      background: transparent;
+    }
+
+    .icon-calendar::after {
+      left: 6px;
+      top: 10px;
+      width: 10px;
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .icon-review::before {
+      left: 3px;
+      bottom: 3px;
+      width: 4px;
+      height: 9px;
+      border-radius: 999px;
+      box-shadow: 7px -5px 0 currentColor, 14px -1px 0 currentColor;
+    }
+
+    .icon-profile::before {
+      left: 8px;
+      top: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .icon-profile::after {
+      left: 4px;
+      bottom: 3px;
+      width: 14px;
+      height: 9px;
+      border: 2px solid currentColor;
+      border-radius: 10px 10px 5px 5px;
+      background: transparent;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .calendar-box {
+      padding: 16px 12px;
+    }
+
+    .calendar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 13px;
+    }
+
+    .mini-title {
+      color: var(--text-strong);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .mini-copy {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .month-mark {
+      width: 44px;
+      height: 44px;
+      border: 2px solid rgba(255, 138, 101, 0.2);
+      border-radius: 15px;
+      background:
+        linear-gradient(90deg, transparent 31%, rgba(255, 138, 101, 0.18) 32%, rgba(255, 138, 101, 0.18) 36%, transparent 37%),
+        linear-gradient(180deg, transparent 31%, rgba(255, 138, 101, 0.18) 32%, rgba(255, 138, 101, 0.18) 36%, transparent 37%);
+    }
+
+    .week,
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .week span {
+      height: 28px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .day {
+      position: relative;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-strong);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .day.empty {
+      opacity: 0;
+    }
+
+    .day.has::before {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 11px;
+      background: var(--mood-calm);
+      opacity: 0.78;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .day.happy::before {
+      background: var(--mood-happy);
+    }
+
+    .day.tired::before {
+      background: var(--mood-tired);
+    }
+
+    .day.anxious::before {
+      background: var(--mood-anxious);
+    }
+
+    .day.selected {
+      border: 2px solid rgba(242, 111, 94, 0.34);
+      border-radius: 14px;
+      background: rgba(255, 247, 239, 0.7);
+    }
+
+    .day span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .timeline-head,
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .count-pill {
+      min-width: 48px;
+      min-height: 30px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--surface-peach);
+      color: var(--brand-strong);
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .entry {
+      margin-top: 12px;
+      padding: 14px;
+      border-left: 5px solid rgba(255, 138, 101, 0.46);
+    }
+
+    .entry-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .mood-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 7px;
+      background: var(--mood-anxious);
+      box-shadow: 0 0 0 5px rgba(255, 138, 101, 0.08);
+    }
+
+    .entry-time {
+      margin-left: auto;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .entry-text {
+      margin-top: 10px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .delete-mini {
+      margin-top: 12px;
+      margin-left: auto;
+      width: 66px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      color: var(--danger);
+      background: rgba(156, 79, 69, 0.08);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .period-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.76);
+      box-shadow: 0 10px 24px rgba(242, 111, 94, 0.06);
+    }
+
+    .period {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .period.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--review), var(--review-soft));
+      box-shadow: 0 10px 24px rgba(111, 147, 196, 0.2);
+    }
+
+    .metric-grid {
+      margin-top: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .metric {
+      min-height: 86px;
+      padding: 14px 6px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 247, 239, 0.74));
+    }
+
+    .metric-value {
+      color: var(--text-strong);
+      font-size: 27px;
+      font-weight: 900;
+    }
+
+    .metric-label {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .chart {
+      margin-top: 14px;
+      padding: 16px;
+    }
+
+    .chart-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .caption {
+      max-width: 152px;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: right;
+    }
+
+    .trend {
+      position: relative;
+      height: 132px;
+      padding: 10px 4px 30px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(238, 246, 255, 0.88), rgba(255, 247, 239, 0.42));
+    }
+
+    .trend::before,
+    .trend::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      height: 1px;
+      background: rgba(111, 147, 196, 0.13);
+    }
+
+    .trend::before {
+      top: 42px;
+    }
+
+    .trend::after {
+      top: 78px;
+    }
+
+    .trend-col {
+      position: relative;
+      height: 92px;
+    }
+
+    .trend-col i {
+      position: absolute;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transform: translate(-50%, 50%);
+      background: var(--review);
+      box-shadow: 0 0 0 5px rgba(111, 147, 196, 0.14);
+    }
+
+    .trend-col small {
+      position: absolute;
+      left: 50%;
+      bottom: -22px;
+      transform: translateX(-50%);
+      color: var(--text-muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .donut-area {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .donut {
+      flex: 0 0 112px;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: conic-gradient(var(--mood-anxious) 0 38%, var(--mood-calm) 38% 64%, var(--mood-tired) 64% 82%, var(--mood-expecting) 82% 100%);
+      box-shadow: 0 14px 28px rgba(242, 111, 94, 0.12);
+    }
+
+    .hole {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      color: var(--text-strong);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .hole small {
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .legend {
+      flex: 1;
+      display: grid;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      gap: 7px;
+      align-items: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 5px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 24px;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .track {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(111, 147, 196, 0.12);
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--review-soft);
+    }
+
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .achievement {
+      min-height: 102px;
+      padding: 14px 6px;
+      text-align: center;
+    }
+
+    .mark {
+      width: 26px;
+      height: 26px;
+      margin: 0 auto 7px;
+      border-radius: 10px;
+      background: var(--brand);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 64px;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid rgba(255, 138, 101, 0.1);
+    }
+
+    .setting-icon {
+      position: relative;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: var(--surface-peach);
+    }
+
+    .setting-icon.safe {
+      background: var(--safe-light);
+    }
+
+    .setting-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .setting-name {
+      color: var(--text-strong);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .setting-desc {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .arrow {
+      color: var(--placeholder);
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .custom-form {
+      display: grid;
+      grid-template-columns: 1fr 78px;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .input-pill {
+      min-height: 42px;
+      padding: 12px;
+      border-radius: 999px;
+      background: rgba(255, 247, 239, 0.88);
+      color: var(--placeholder);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .mini-action {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--safe);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .feedback-input {
+      min-height: 92px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255, 247, 239, 0.88);
+      color: var(--placeholder);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status-icon {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--safe-light);
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .info-line {
+      display: flex;
+      gap: 9px;
+      margin-top: 12px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.58;
+    }
+
+    .info-line::before {
+      content: "";
+      flex: 0 0 8px;
+      width: 8px;
+      height: 8px;
+      margin-top: 7px;
+      border-radius: 50%;
+      background: var(--warm-accent);
+    }
+
+    .danger-panel {
+      border-color: rgba(156, 79, 69, 0.22);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 243, 240, 0.88));
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 375px);
+      gap: 30px;
+    }
+
+    .modal-stage {
+      position: relative;
+      width: 375px;
+      height: 360px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(242, 111, 94, 0.12);
+      border-radius: 36px;
+      background:
+        linear-gradient(145deg, rgba(255, 244, 232, 0.98), rgba(255, 253, 248, 0.98)),
+        var(--paper);
+      box-shadow: 0 20px 54px rgba(242, 111, 94, 0.12);
+    }
+
+    .modal-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(47, 41, 37, 0.16);
+    }
+
+    .modal {
+      position: relative;
+      z-index: 1;
+      width: 318px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 24px 62px rgba(47, 41, 37, 0.14);
+    }
+
+    .modal-mark {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: var(--surface-peach);
+    }
+
+    .modal-mark.safe {
+      background: var(--safe-light);
+    }
+
+    .modal-mark.review {
+      background: var(--surface-blue);
+    }
+
+    .modal-mark.danger {
+      background: rgba(156, 79, 69, 0.1);
+    }
+
+    .modal-title {
+      color: var(--text-strong);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .modal-copy {
+      margin-top: 10px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-actions.single {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-actions .primary-button,
+    .modal-actions .secondary-button,
+    .modal-actions .danger-button {
+      min-height: 42px;
+      font-size: 14px;
+    }
+
+    .passcode {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0 6px;
+    }
+
+    .passcode span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 0 5px rgba(255, 138, 101, 0.12);
+    }
+
+    .confirm-input {
+      margin-top: 14px;
+      min-height: 42px;
+      padding: 12px 14px;
+      border: 1px solid rgba(156, 79, 69, 0.2);
+      border-radius: 18px;
+      background: rgba(255, 243, 240, 0.78);
+      color: var(--danger);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .progress {
+      height: 10px;
+      overflow: hidden;
+      margin-top: 16px;
+      border-radius: 999px;
+      background: var(--surface-blue);
+    }
+
+    .progress i {
+      display: block;
+      width: 72%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--review), var(--safe-soft));
+    }
+
+    .toast-phone .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 144px;
+      z-index: 50;
+      transform: translateX(-50%);
+      min-width: 128px;
+      min-height: 42px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(47, 41, 37, 0.78);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(47, 41, 37, 0.16);
+    }
+
+    .design-notes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .note-card {
+      min-height: 130px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .note-card b {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--text-strong);
+      font-size: 17px;
+    }
+
+    .note-card span {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .review-compact .content {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .review-compact .page-header {
+      min-height: 122px;
+      padding: 18px 20px;
+    }
+
+    .review-compact .title {
+      font-size: 24px;
+    }
+
+    .review-compact .lead {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .review-compact .period-tabs {
+      margin-top: 10px !important;
+    }
+
+    .review-compact .period {
+      min-height: 34px;
+    }
+
+    .review-compact .metric-grid {
+      margin-top: 10px;
+    }
+
+    .review-compact .metric {
+      min-height: 72px;
+      padding: 10px 6px;
+    }
+
+    .review-compact .metric-value {
+      font-size: 24px;
+    }
+
+    .review-compact .chart {
+      margin-top: 10px;
+      padding: 12px;
+    }
+
+    .review-compact .chart-title {
+      margin-bottom: 8px;
+    }
+
+    .review-compact .trend {
+      height: 104px;
+      padding-bottom: 24px;
+    }
+
+    .review-compact .trend-col {
+      height: 72px;
+    }
+
+    .review-compact .donut {
+      flex-basis: 82px;
+      width: 82px;
+      height: 82px;
+    }
+
+    .review-compact .hole {
+      width: 52px;
+      height: 52px;
+      font-size: 13px;
+    }
+
+    .review-compact .legend {
+      gap: 5px;
+    }
+
+    .review-compact .bar-row {
+      margin-top: 6px;
+    }
+
+    .profile-compact .page-header {
+      min-height: 126px;
+      padding: 18px 20px;
+    }
+
+    .profile-compact .achievement {
+      min-height: 84px;
+      padding: 10px 6px;
+    }
+
+    .profile-compact .metric-value {
+      font-size: 24px;
+    }
+
+    .profile-compact .panel {
+      margin-top: 10px;
+      padding: 13px;
+    }
+
+    .profile-compact .setting-row {
+      min-height: 54px;
+    }
+
+    .profile-compact .feedback-input {
+      min-height: 66px;
+    }
+
+    .privacy-compact .page-header {
+      min-height: 126px;
+      padding: 18px 20px;
+    }
+
+    .privacy-compact .title {
+      font-size: 24px;
+    }
+
+    .privacy-compact .lead {
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .privacy-compact .panel {
+      margin-top: 10px;
+      padding: 13px;
+    }
+
+    .privacy-compact .setting-row {
+      min-height: 54px;
+    }
+
+    .privacy-compact .info-line {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .privacy-compact .secondary-button,
+    .privacy-compact .danger-button {
+      min-height: 40px;
+      font-size: 13px;
+    }
+
+    .empty-compact .page-header {
+      min-height: 130px;
+      padding: 18px 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <section class="board-hero">
+      <div>
+        <div class="eyebrow">私叙 UI Mockups / 明亮晨光 + 柔软私密 + 轻快记录</div>
+        <h1>完整小程序界面设计图</h1>
+        <div class="board-copy">
+          这套设计图覆盖 4 个底部 tab、隐私与数据二级页，以及关键弹窗状态。整体视觉使用奶白底、浅桃底、清亮珊瑚主行动、清新绿安全状态和明亮浅蓝复盘色，避免旧版低明度纸感带来的昏沉感。
+        </div>
+      </div>
+      <div class="token-panel">
+        <div class="token-title">核心色板</div>
+        <div class="swatches">
+          <div class="swatch" style="background:#fffdf8">奶白底<br>#FFFDF8</div>
+          <div class="swatch" style="background:#fff4e8">浅桃底<br>#FFF4E8</div>
+          <div class="swatch" style="background:#ff8a65;color:#fff">主行动<br>#FF8A65</div>
+          <div class="swatch" style="background:#6fb184;color:#fff">安全绿<br>#6FB184</div>
+          <div class="swatch" style="background:#6f93c4;color:#fff">复盘蓝<br>#6F93C4</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tabs-board">
+      <div class="section-title">
+        <h2>Tab 与核心页面</h2>
+        <p>记录、日历、复盘、我的是底部主导航；隐私与数据是从“我的”进入的二级页，但作为完整功能界面一并展示。</p>
+      </div>
+      <div class="phone-grid">
+        <article class="phone-card">
+          <div class="screen-label">01 记录 tab / 极速情绪记录</div>
+          <div class="phone toast-phone">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="hero-card soft-panel">
+                <div class="hero-row">
+                  <div>
+                    <div class="date">2026-06-27 · 周六</div>
+                    <div class="title">把今天轻轻收好</div>
+                  </div>
+                  <div class="private-badge"><span class="dot"></span>仅自己可见</div>
+                </div>
+                <div class="phrase-card"><div class="phrase-line"></div><div>慢一点也没关系，感受本来就需要时间。</div></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">01</div><div class="panel-title">现在更接近哪一种感受</div></div><div class="note">可轻点切换</div></div>
+                <div class="mood-row">
+                  <div class="mood" style="background:var(--mood-happy)">开心<small>+3</small></div>
+                  <div class="mood" style="background:var(--mood-relaxed)">松弛<small>+2</small></div>
+                  <div class="mood active" style="background:var(--mood-calm)">平静<small>+1</small></div>
+                  <div class="mood" style="background:var(--mood-anxious)">焦虑<small>-2</small></div>
+                </div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">02</div><div class="panel-title">它出现在哪里</div></div><div class="note">可多选</div></div>
+                <div class="tag-grid">
+                  <span class="tag selected">职场压力</span><span class="tag">学业压力</span><span class="tag selected">独处放空</span><span class="tag">亲密关系</span><span class="tag">身体不适</span><span class="tag">日常小事</span>
+                </div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">03</div><div class="panel-title">留一句只给自己的话</div></div><div class="note">可空着</div></div>
+                <div class="journal">可以空着，也可以写一句只给自己看的话</div>
+              </section>
+            </div>
+            <div class="save-bar"><div class="primary-button">保存这次记录</div></div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab active"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+            <div class="toast">已收好</div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">02 日历 tab / 归档与时间轴</div>
+          <div class="phone review-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="page-header">
+                <div class="date">时光日历</div>
+                <div class="title">每一天都被好好放着</div>
+                <div class="meta-row"><span class="pill">本月 18 条</span><span class="pill">活跃 12 天</span><span class="pill">最多：平静</span></div>
+              </section>
+              <section class="calendar-box panel soft-panel">
+                <div class="calendar-top"><div><div class="mini-title">2026 年 6 月</div><div class="mini-copy">颜色代表当天主要感受</div></div><div class="month-mark"></div></div>
+                <div class="week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+                <div class="days">
+                  <div class="day empty"><span>0</span></div><div class="day has happy"><span>1</span></div><div class="day"><span>2</span></div><div class="day has anxious"><span>3</span></div><div class="day"><span>4</span></div><div class="day has"><span>5</span></div><div class="day"><span>6</span></div>
+                  <div class="day has tired"><span>7</span></div><div class="day"><span>8</span></div><div class="day has"><span>9</span></div><div class="day"><span>10</span></div><div class="day has happy"><span>11</span></div><div class="day"><span>12</span></div><div class="day has anxious"><span>13</span></div>
+                  <div class="day"><span>14</span></div><div class="day has"><span>15</span></div><div class="day"><span>16</span></div><div class="day has tired"><span>17</span></div><div class="day"><span>18</span></div><div class="day has happy"><span>19</span></div><div class="day"><span>20</span></div>
+                  <div class="day has"><span>21</span></div><div class="day has anxious"><span>22</span></div><div class="day"><span>23</span></div><div class="day has"><span>24</span></div><div class="day"><span>25</span></div><div class="day has tired"><span>26</span></div><div class="day has selected"><span>27</span></div>
+                </div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="timeline-head"><div><div class="mini-title">6 月 27 日</div><div class="mini-copy">今天留下 2 次记录</div></div><div class="count-pill">2 条</div></div>
+                <div class="entry soft-panel">
+                  <div class="entry-title"><span class="mood-dot"></span>焦虑 <span class="entry-time">21:34</span></div>
+                  <div class="entry-text">下班后终于安静下来，先把今天的紧绷放在这里。</div>
+                  <div class="tag-grid" style="margin-top:10px"><span class="tag">职场压力</span><span class="tag">独处放空</span></div>
+                  <div class="delete-mini">删除</div>
+                </div>
+              </section>
+            </div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab active"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">03 复盘 tab / 观察仪表盘</div>
+          <div class="phone profile-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="page-header">
+                <div class="date">情绪复盘</div>
+                <div class="title">看见一段时间里的自己</div>
+                <div class="lead">复盘只描述规律，不评价，也不提供医疗或心理咨询建议。</div>
+              </section>
+              <section class="period-tabs" style="margin-top:14px"><div class="period">周</div><div class="period active">月</div><div class="period">季度</div></section>
+              <div class="metric-grid">
+                <div class="metric soft-panel"><div class="metric-value">18</div><div class="metric-label">记录次数</div></div>
+                <div class="metric soft-panel"><div class="metric-value">12</div><div class="metric-label">活跃天数</div></div>
+                <div class="metric soft-panel"><div class="metric-value">4</div><div class="metric-label">波动次数</div></div>
+              </div>
+              <section class="chart soft-panel">
+                <div class="chart-title"><div><div class="kicker">TREND</div><div class="mini-title">情绪趋势</div></div><div class="caption">越靠上越轻松，越靠下越低落。</div></div>
+                <div class="trend">
+                  <div class="trend-col"><i style="bottom:38px;background:var(--safe)"></i><small>6/1</small></div>
+                  <div class="trend-col"><i style="bottom:64px;background:var(--review)"></i><small>6/5</small></div>
+                  <div class="trend-col"><i style="bottom:26px;background:var(--mood-anxious)"></i><small>6/9</small></div>
+                  <div class="trend-col"><i style="bottom:52px;background:var(--review)"></i><small>6/13</small></div>
+                  <div class="trend-col"><i style="bottom:72px;background:var(--safe)"></i><small>6/17</small></div>
+                  <div class="trend-col"><i style="bottom:34px;background:var(--mood-tired)"></i><small>6/21</small></div>
+                  <div class="trend-col"><i style="bottom:58px;background:var(--review)"></i><small>6/27</small></div>
+                </div>
+              </section>
+              <section class="chart soft-panel">
+                <div class="chart-title"><div><div class="kicker">MOODS</div><div class="mini-title">情绪分布</div></div><div class="caption">本月较多的是焦虑和平静。</div></div>
+                <div class="donut-area"><div class="donut"><div class="hole">38%<small>焦虑</small></div></div><div class="legend">
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-anxious)"></span><span>焦虑</span><b>7</b></div>
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-calm)"></span><span>平静</span><b>5</b></div>
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-tired)"></span><span>疲惫</span><b>3</b></div>
+                </div></div>
+              </section>
+              <section class="chart soft-panel">
+                <div class="chart-title"><div><div class="kicker">SCENES</div><div class="mini-title">高频场景</div></div></div>
+                <div class="bar-row"><span>职场压力</span><div class="track"><div class="fill" style="width:82%"></div></div><b>8</b></div>
+                <div class="bar-row"><span>独处放空</span><div class="track"><div class="fill" style="width:58%"></div></div><b>5</b></div>
+              </section>
+            </div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab active"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">04 我的 tab / 设置、反馈、自定义</div>
+          <div class="phone privacy-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="page-header">
+                <div class="date">我的私密档案</div>
+                <div class="title">只为你自己保留</div>
+                <div class="lead">这里不展示头像、昵称、会员或社交入口。</div>
+              </section>
+              <div class="achievement-grid" style="margin-top:14px">
+                <div class="achievement soft-panel"><div class="mark"></div><div class="metric-value">42</div><div class="metric-label">总记录</div></div>
+                <div class="achievement soft-panel"><div class="mark" style="background:var(--safe)"></div><div class="metric-value">18</div><div class="metric-label">记录天</div></div>
+                <div class="achievement soft-panel"><div class="mark" style="background:var(--review)"></div><div class="metric-value">6</div><div class="metric-label">连续天</div></div>
+              </div>
+              <section class="panel soft-panel">
+                <div class="setting-row"><div class="setting-icon safe"></div><div class="setting-main"><div class="setting-name">隐私与数据</div><div class="setting-desc">隐私锁、导出记录、销毁全部数据</div></div><div class="arrow">›</div></div>
+                <div class="setting-row"><div class="setting-icon"></div><div class="setting-main"><div class="setting-name">本地隐私锁</div><div class="setting-desc">已开启，切后台后自动锁定</div></div><span class="pill">已开启</span></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">CUSTOM</div><div class="panel-title">自定义常用标签</div></div></div>
+                <div class="custom-form"><div class="input-pill">添加一种情绪或场景</div><div class="mini-action">添加</div></div>
+                <div class="tag-grid" style="margin-top:12px"><span class="tag">通勤</span><span class="tag">会议后</span><span class="tag">睡前</span></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">FEEDBACK</div><div class="panel-title">给私叙反馈</div></div></div>
+                <div class="feedback-input">可以写下遇到的问题，或希望私叙更好用的地方。</div>
+                <div class="secondary-button" style="margin-top:12px">提交反馈</div>
+              </section>
+            </div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab active"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="secondary-board">
+      <div class="section-title">
+        <h2>二级功能页</h2>
+        <p>隐私与数据不进入底部 tab，但它是建立信任的关键页面，需要完整展示确认状态、隐私锁、导出和销毁。</p>
+      </div>
+      <div class="phone-grid secondary">
+        <article class="phone-card">
+          <div class="screen-label">05 隐私与数据 / 安全设置</div>
+          <div class="phone empty-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top"><span class="back">‹</span>隐私与数据</div>
+            <div class="content no-tab">
+              <section class="page-header">
+                <div class="date">隐私与数据</div>
+                <div class="title">你的记录，由你决定去留</div>
+                <div class="lead">不强制获取头像、昵称、手机号、定位。正文以密文形式保存。</div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="setting-row"><div class="status-icon"></div><div class="setting-main"><div class="setting-name">隐私确认已完成</div><div class="setting-desc">版本 2026-06-27，记录内容仅自己可见</div></div><span class="pill">已确认</span></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">DATA</div><div class="panel-title">数据处理说明</div></div></div>
+                <div class="info-line">不做登录认证，记录只保存在当前设备。</div>
+                <div class="info-line">日记正文加密后存储，清空缓存或换机可能影响历史密文恢复。</div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="setting-row"><div class="setting-icon safe"></div><div class="setting-main"><div class="setting-name">本地隐私锁</div><div class="setting-desc">本地口令保护正文密钥</div></div><span class="pill">开启</span></div>
+                <div class="button-grid"><div class="secondary-button">修改口令</div><div class="secondary-button">测试解锁</div></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="row-between"><div><div class="mini-title">导出全部记录</div><div class="mini-copy">生成本地长图或导出任务，便于自己留存。</div></div><div class="status-icon"></div></div>
+                <div class="secondary-button" style="margin-top:13px">准备导出全部记录</div>
+              </section>
+              <section class="panel soft-panel danger-panel">
+                <div class="row-between"><div><div class="mini-title">销毁全部数据</div><div class="mini-copy">删除后不可恢复，请谨慎确认。</div></div><div class="modal-mark danger" style="margin:0"></div></div>
+                <div class="danger-button" style="margin-top:13px">一键销毁全部数据</div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">06 锁定态 / 解锁后继续</div>
+          <div class="phone">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content no-tab" style="display:flex;align-items:center">
+              <section class="panel soft-panel" style="width:100%;padding:30px;text-align:left">
+                <div class="modal-mark safe"></div>
+                <div class="title" style="font-size:28px">私叙已锁定</div>
+                <div class="lead">输入本地口令后继续记录，今天的感受会继续留在你这里。</div>
+                <div class="passcode"><span></span><span></span><span></span><span></span></div>
+                <div class="primary-button" style="margin-top:22px">解锁</div>
+                <div class="secondary-button" style="margin-top:12px">使用口令解锁</div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">07 空状态 / 无记录与引导</div>
+          <div class="phone">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="page-header">
+                <div class="date">时光日历</div>
+                <div class="title">这一天很安静</div>
+                <div class="lead">还没有留下记录。你可以先去写下今天的一次感受。</div>
+              </section>
+              <section class="panel soft-panel" style="border-style:dashed;margin-top:28px;padding:28px;text-align:center">
+                <div class="modal-mark review" style="margin:0 auto 16px"></div>
+                <div class="mini-title">还没有记录</div>
+                <div class="mini-copy" style="font-size:14px;margin-top:10px">记录开始后，日历色块、时间轴和复盘趋势会慢慢出现。</div>
+                <div class="primary-button" style="margin-top:24px">去记录一次</div>
+              </section>
+            </div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab active"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="scroll-board">
+      <div class="section-title">
+        <h2>滚动续屏与完整功能展示</h2>
+        <p>以下画板展示真实手机首屏下方的滚动内容，补齐每个 tab 和二级页的下半部分功能。</p>
+      </div>
+      <div class="phone-grid">
+        <article class="phone-card">
+          <div class="screen-label">记录页下半屏 / 文字与保存</div>
+          <div class="phone">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">02</div><div class="panel-title">它出现在哪里</div></div><div class="note">可多选</div></div>
+                <div class="tag-grid">
+                  <span class="tag selected">职场压力</span><span class="tag">学业压力</span><span class="tag selected">独处放空</span><span class="tag">亲密关系</span><span class="tag">身体不适</span><span class="tag">日常小事</span>
+                </div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">03</div><div class="panel-title">留一句只给自己的话</div></div><div class="note">可空着</div></div>
+                <div class="journal" style="min-height:210px">今天有点累，但已经把重要的事情处理完了。这里可以只写一句，也可以完全空着。</div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">PRIVACY</div><div class="panel-title">保存前提示</div></div></div>
+                <div class="lead">正文会加密保存；保存成功后只给轻量 toast，不弹分享或营销弹窗。</div>
+              </section>
+            </div>
+            <div class="save-bar"><div class="primary-button">保存这次记录</div></div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab active"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">复盘页下半屏 / 分布与场景</div>
+          <div class="phone review-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="page-header">
+                <div class="date">情绪复盘</div>
+                <div class="title">这个月的规律</div>
+                <div class="lead">所有内容只用于个人整理，不构成专业建议。</div>
+              </section>
+              <section class="chart soft-panel">
+                <div class="chart-title"><div><div class="kicker">MOODS</div><div class="mini-title">情绪分布</div></div><div class="caption">本月较多的是焦虑和平静。</div></div>
+                <div class="donut-area"><div class="donut"><div class="hole">38%<small>焦虑</small></div></div><div class="legend">
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-anxious)"></span><span>焦虑</span><b>7</b></div>
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-calm)"></span><span>平静</span><b>5</b></div>
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-tired)"></span><span>疲惫</span><b>3</b></div>
+                  <div class="legend-row"><span class="legend-color" style="background:var(--mood-expecting)"></span><span>期待</span><b>3</b></div>
+                </div></div>
+              </section>
+              <section class="chart soft-panel">
+                <div class="chart-title"><div><div class="kicker">SCENES</div><div class="mini-title">高频场景</div></div><div class="caption">只描述出现频率，不做判断。</div></div>
+                <div class="bar-row"><span>职场压力</span><div class="track"><div class="fill" style="width:82%"></div></div><b>8</b></div>
+                <div class="bar-row"><span>独处放空</span><div class="track"><div class="fill" style="width:58%"></div></div><b>5</b></div>
+                <div class="bar-row"><span>日常小事</span><div class="track"><div class="fill" style="width:42%"></div></div><b>4</b></div>
+                <div class="bar-row"><span>亲密关系</span><div class="track"><div class="fill" style="width:28%"></div></div><b>2</b></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="kicker">OBSERVE</div>
+                <div class="mini-title">本月观察</div>
+                <div class="lead">这个月你记录较多的是“焦虑”和“平静”，它们更多出现在工作相关场景。</div>
+              </section>
+            </div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab active"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">我的页下半屏 / 自定义与反馈</div>
+          <div class="phone profile-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top">私叙</div>
+            <div class="content">
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">CUSTOM</div><div class="panel-title">自定义常用情绪</div></div></div>
+                <div class="custom-form"><div class="input-pill">例如：释然</div><div class="mini-action">添加</div></div>
+                <div class="tag-grid" style="margin-top:12px"><span class="tag">释然</span><span class="tag">紧绷</span><span class="tag">充实</span></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">SCENES</div><div class="panel-title">自定义常用场景</div></div></div>
+                <div class="custom-form"><div class="input-pill">例如：会议后</div><div class="mini-action">添加</div></div>
+                <div class="tag-grid" style="margin-top:12px"><span class="tag">通勤</span><span class="tag">会议后</span><span class="tag">睡前</span></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="panel-head"><div><div class="kicker">FEEDBACK</div><div class="panel-title">给私叙反馈</div></div></div>
+                <div class="feedback-input">可以写下遇到的问题，或希望私叙更好用的地方。</div>
+                <div class="secondary-button" style="margin-top:12px">提交反馈</div>
+              </section>
+              <div class="lead" style="text-align:center;margin-top:18px">私叙心情本・纯私密情绪日志<br>无广场、无社交、无陌生人</div>
+            </div>
+            <div class="tab-shell"><div class="tabbar">
+              <div class="tab"><span class="tab-icon icon-record"></span>记录</div>
+              <div class="tab"><span class="tab-icon icon-calendar"></span>日历</div>
+              <div class="tab"><span class="tab-icon icon-review"></span>复盘</div>
+              <div class="tab active"><span class="tab-icon icon-profile"></span>我的</div>
+            </div></div>
+          </div>
+        </article>
+
+        <article class="phone-card">
+          <div class="screen-label">隐私页下半屏 / 导出与销毁</div>
+          <div class="phone privacy-compact">
+            <div class="status"><span>9:41</span><span class="signals"><span class="bar"></span><span>100%</span></span></div>
+            <div class="app-top"><span class="back">‹</span>隐私与数据</div>
+            <div class="content no-tab">
+              <section class="panel soft-panel">
+                <div class="setting-row"><div class="setting-icon safe"></div><div class="setting-main"><div class="setting-name">本地隐私锁</div><div class="setting-desc">本地口令保护正文密钥</div></div><span class="pill">开启</span></div>
+                <div class="button-grid"><div class="secondary-button">修改口令</div><div class="secondary-button">测试解锁</div></div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="row-between"><div><div class="mini-title">导出全部记录</div><div class="mini-copy">生成本地长图或导出任务，便于自己留存。</div></div><div class="status-icon"></div></div>
+                <div class="secondary-button" style="margin-top:13px">准备导出全部记录</div>
+              </section>
+              <section class="panel soft-panel">
+                <div class="row-between"><div><div class="mini-title">保存到相册</div><div class="mini-copy">需要用户主动授权，不在后台自动保存。</div></div><span class="pill">可选</span></div>
+              </section>
+              <section class="panel soft-panel danger-panel">
+                <div class="row-between"><div><div class="mini-title">销毁全部数据</div><div class="mini-copy">清空本机记录、隐私设置和本地密钥。不会删除相册图片。</div></div><div class="modal-mark danger" style="margin:0"></div></div>
+                <div class="danger-button" style="margin-top:13px">一键销毁全部数据</div>
+              </section>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="modals-board">
+      <div class="section-title">
+        <h2>弹窗与反馈状态</h2>
+        <p>弹窗统一使用亮底、圆角、单一主行动；风险动作使用红棕，隐私与导出使用安全绿和浅蓝，不做营销打扰。</p>
+      </div>
+      <div class="modal-grid">
+        <article>
+          <div class="screen-label">隐私确认</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark safe"></div><div class="modal-title">隐私确认</div>
+            <div class="modal-copy">私叙仅用于个人情绪记录。记录内容会以密文形式保存，你可以随时删除或销毁全部数据。</div>
+            <div class="modal-actions"><div class="secondary-button">先看看</div><div class="primary-button">同意进入</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">设置本地口令</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark"></div><div class="modal-title">设置本地口令</div>
+            <div class="modal-copy">口令只保存在本机，用于保护记录、日历、复盘和我的页面。</div>
+            <div class="passcode"><span></span><span></span><span></span><span></span></div>
+            <div class="modal-actions"><div class="secondary-button">取消</div><div class="primary-button">完成设置</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">解锁失败</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark danger"></div><div class="modal-title">口令不正确</div>
+            <div class="modal-copy">再试一次，冷启动或切后台后需要使用口令恢复正文密钥。</div>
+            <div class="modal-actions"><div class="secondary-button">用面容</div><div class="primary-button">重新输入</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">删除单条记录</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark danger"></div><div class="modal-title">删除这条记录？</div>
+            <div class="modal-copy">删除后这条记录不会再出现在日历和复盘中。</div>
+            <div class="modal-actions"><div class="secondary-button">取消</div><div class="danger-button">确认删除</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">销毁全部数据</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark danger"></div><div class="modal-title">确认销毁全部数据</div>
+            <div class="modal-copy">这会清空本机记录、隐私设置和本地密钥，但不会删除已保存到系统相册的导出图片。请输入“确认销毁”。</div>
+            <div class="confirm-input">确认销毁</div>
+            <div class="modal-actions"><div class="secondary-button">取消</div><div class="danger-button">立即销毁</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">导出进行中</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark review"></div><div class="modal-title">正在准备导出</div>
+            <div class="modal-copy">正在整理全部本机记录。导出长图含明文，只用于个人留存。</div>
+            <div class="progress"><i></i></div>
+            <div class="modal-actions single"><div class="secondary-button">稍后查看</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">反馈提交成功</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark safe"></div><div class="modal-title">已收到反馈</div>
+            <div class="modal-copy">谢谢你让私叙更好用。这里不会索取不必要的个人信息。</div>
+            <div class="modal-actions single"><div class="primary-button">知道了</div></div>
+          </div></div>
+        </article>
+        <article>
+          <div class="screen-label">敏感内容提醒</div>
+          <div class="modal-stage"><div class="modal">
+            <div class="modal-mark danger"></div><div class="modal-title">先暂停一下</div>
+            <div class="modal-copy">这段内容可能包含需要立即求助的信息。请优先联系身边可信任的人或当地紧急服务。</div>
+            <div class="modal-actions"><div class="secondary-button">返回修改</div><div class="primary-button">我知道了</div></div>
+          </div></div>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>设计落地要点</h2>
+        <p>这组设计图是静态 UI 规范稿，后续实现时应把 token 迁入小程序 WXSS，并用微信开发者工具检查安全区和真实机型表现。</p>
+      </div>
+      <div class="design-notes">
+        <div class="note-card"><b>更明亮</b><span>背景从浅米灰调整为奶白、浅桃和浅绿，降低昏沉感。</span></div>
+        <div class="note-card"><b>更有行动欲</b><span>保存、确认、解锁使用清亮珊瑚，动作更明确但不刺眼。</span></div>
+        <div class="note-card"><b>仍然私密</b><span>隐私、导出和锁定状态使用清新绿，不加入社交、会员和营销入口。</span></div>
+        <div class="note-card"><b>完整覆盖</b><span>主 tab、二级隐私页、空状态、锁定态和关键弹窗均已展示。</span></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

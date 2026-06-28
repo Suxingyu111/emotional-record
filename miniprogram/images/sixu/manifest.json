@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-06-27",
+  "designDirection": "明亮晨光 + 柔软私密 + 轻快记录",
+  "brandAssets": [
+    {
+      "name": "sixu-moodbook-app-icon",
+      "source": "docs/design/brand/sixu-moodbook-app-icon-source.png",
+      "png": "docs/design/brand/sixu-moodbook-app-icon-1024.png",
+      "preview": "docs/design/brand/sixu-moodbook-app-icon-256.png",
+      "size": "1024x1024",
+      "prompt": "私叙心情本小程序图标：珊瑚色私密心情本、心形页、薄荷隐私锁和晨光情绪彩带，无文字。"
+    },
+    {
+      "name": "sixu-moodbook-cover",
+      "source": "docs/design/brand/sixu-moodbook-cover-source.png",
+      "preview": "docs/design/brand/sixu-moodbook-cover-preview.png",
+      "runtime": "miniprogram/images/sixu/brand/sixu-moodbook-cover-720.jpg",
+      "size": "941x1672",
+      "prompt": "私叙心情本启动封面和锁屏封面：晨光纸面、珊瑚色私密心情本、心形页、薄荷隐私锁和柔和情绪彩带，无文字。"
+    }
+  ],
+  "icons": [
+    {
+      "name": "tab-record",
+      "png": "miniprogram/images/sixu/icons/tab-record.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-record.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-record-active",
+      "png": "miniprogram/images/sixu/icons/tab-record-active.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-record-active.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-calendar",
+      "png": "miniprogram/images/sixu/icons/tab-calendar.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-calendar.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-calendar-active",
+      "png": "miniprogram/images/sixu/icons/tab-calendar-active.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-calendar-active.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-review",
+      "png": "miniprogram/images/sixu/icons/tab-review.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-review.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-review-active",
+      "png": "miniprogram/images/sixu/icons/tab-review-active.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-review-active.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-profile",
+      "png": "miniprogram/images/sixu/icons/tab-profile.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-profile.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "tab-profile-active",
+      "png": "miniprogram/images/sixu/icons/tab-profile-active.png",
+      "svg": "miniprogram/images/sixu/icons/svg/tab-profile-active.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "privacy-lock",
+      "png": "miniprogram/images/sixu/icons/privacy-lock.png",
+      "svg": "miniprogram/images/sixu/icons/svg/privacy-lock.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "unlock",
+      "png": "miniprogram/images/sixu/icons/unlock.png",
+      "svg": "miniprogram/images/sixu/icons/svg/unlock.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "shield",
+      "png": "miniprogram/images/sixu/icons/shield.png",
+      "svg": "miniprogram/images/sixu/icons/svg/shield.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "export",
+      "png": "miniprogram/images/sixu/icons/export.png",
+      "svg": "miniprogram/images/sixu/icons/svg/export.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "destroy",
+      "png": "miniprogram/images/sixu/icons/destroy.png",
+      "svg": "miniprogram/images/sixu/icons/svg/destroy.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "feedback",
+      "png": "miniprogram/images/sixu/icons/feedback.png",
+      "svg": "miniprogram/images/sixu/icons/svg/feedback.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "custom-mood",
+      "png": "miniprogram/images/sixu/icons/custom-mood.png",
+      "svg": "miniprogram/images/sixu/icons/svg/custom-mood.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "custom-scene",
+      "png": "miniprogram/images/sixu/icons/custom-scene.png",
+      "svg": "miniprogram/images/sixu/icons/svg/custom-scene.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "empty-record",
+      "png": "miniprogram/images/sixu/icons/empty-record.png",
+      "svg": "miniprogram/images/sixu/icons/svg/empty-record.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "mood",
+      "png": "miniprogram/images/sixu/icons/mood.png",
+      "svg": "miniprogram/images/sixu/icons/svg/mood.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "scene",
+      "png": "miniprogram/images/sixu/icons/scene.png",
+      "svg": "miniprogram/images/sixu/icons/svg/scene.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "trend",
+      "png": "miniprogram/images/sixu/icons/trend.png",
+      "svg": "miniprogram/images/sixu/icons/svg/trend.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "distribution",
+      "png": "miniprogram/images/sixu/icons/distribution.png",
+      "svg": "miniprogram/images/sixu/icons/svg/distribution.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "data",
+      "png": "miniprogram/images/sixu/icons/data.png",
+      "svg": "miniprogram/images/sixu/icons/svg/data.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "passcode",
+      "png": "miniprogram/images/sixu/icons/passcode.png",
+      "svg": "miniprogram/images/sixu/icons/svg/passcode.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "biometric",
+      "png": "miniprogram/images/sixu/icons/biometric.png",
+      "svg": "miniprogram/images/sixu/icons/svg/biometric.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "success",
+      "png": "miniprogram/images/sixu/icons/success.png",
+      "svg": "miniprogram/images/sixu/icons/svg/success.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "warning",
+      "png": "miniprogram/images/sixu/icons/warning.png",
+      "svg": "miniprogram/images/sixu/icons/svg/warning.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "close",
+      "png": "miniprogram/images/sixu/icons/close.png",
+      "svg": "miniprogram/images/sixu/icons/svg/close.svg",
+      "size": "96x96",
+      "transparent": true
+    },
+    {
+      "name": "arrow-right",
+      "png": "miniprogram/images/sixu/icons/arrow-right.png",
+      "svg": "miniprogram/images/sixu/icons/svg/arrow-right.svg",
+      "size": "96x96",
+      "transparent": true
+    }
+  ],
+  "backgrounds": [
+    {
+      "name": "page-morning",
+      "png": "miniprogram/images/sixu/backgrounds/page-morning.png",
+      "svg": "miniprogram/images/sixu/backgrounds/svg/page-morning.svg",
+      "size": "750x1624",
+      "transparent": false
+    },
+    {
+      "name": "header-ribbon",
+      "png": "miniprogram/images/sixu/backgrounds/header-ribbon.png",
+      "svg": "miniprogram/images/sixu/backgrounds/svg/header-ribbon.svg",
+      "size": "686x292",
+      "transparent": false
+    },
+    {
+      "name": "empty-state",
+      "png": "miniprogram/images/sixu/backgrounds/empty-state.png",
+      "svg": "miniprogram/images/sixu/backgrounds/svg/empty-state.svg",
+      "size": "560x360",
+      "transparent": false
+    },
+    {
+      "name": "modal-soft",
+      "png": "miniprogram/images/sixu/backgrounds/modal-soft.png",
+      "svg": "miniprogram/images/sixu/backgrounds/svg/modal-soft.svg",
+      "size": "640x420",
+      "transparent": false
+    },
+    {
+      "name": "journal-paper",
+      "png": "miniprogram/images/sixu/backgrounds/journal-paper.png",
+      "svg": "miniprogram/images/sixu/backgrounds/svg/journal-paper.svg",
+      "size": "686x380",
+      "transparent": false
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "私叙心情本",
+  "usingComponents": {
+    "sixu-modal": "../../components/sixu-modal/index"
+  }
+}

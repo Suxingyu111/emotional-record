@@ -1,0 +1,118 @@
+<view class="page calendar-page">
+  <view wx:if="{{locked}}" class="lock-screen">
+    <view class="lock-brand">私叙心情本</view>
+    <view class="lock-slogan">只属于你的情绪小本本</view>
+    <view class="lock-cover-panel">
+      <image class="lock-cover-image" src="/images/sixu/brand/sixu-moodbook-cover-720.jpg" mode="aspectFill" />
+    </view>
+    <view class="lock-card soft-panel">
+      <view class="lock-title">私叙已锁定</view>
+      <view class="lock-copy">解锁后查看日历。</view>
+      <button class="primary-button" bindtap="unlock">解锁</button>
+      <button class="secondary-button biometric-button" bindtap="unlock">使用面容/指纹</button>
+    </view>
+  </view>
+  <block wx:else>
+  <view class="page-header">
+    <view class="page-title">本月情绪</view>
+    <view class="header-meta">
+      <picker
+        mode="date"
+        fields="month"
+        value="{{monthPickerValue}}"
+        start="{{monthPickerStart}}"
+        end="{{monthPickerEnd}}"
+        bindchange="changeMonthByPicker"
+        aria-label="选择年月"
+      >
+        <view class="meta-pill month-picker">
+          <text>{{monthDisplay}}</text>
+          <view class="picker-chevron"></view>
+        </view>
+      </picker>
+      <view class="meta-pill">本月 {{monthRecordCount}} 条记录</view>
+    </view>
+  </view>
+
+  <view class="soft-panel calendar-panel">
+    <view class="calendar-top">
+      <button class="month-switch" data-offset="-1" bindtap="changeMonth">‹</button>
+      <view class="month-center">
+        <view class="panel-title">{{monthDisplay}}</view>
+        <view class="panel-subtitle">点选日期查看当天记录</view>
+      </view>
+      <button class="month-switch" data-offset="1" bindtap="changeMonth">›</button>
+    </view>
+    <view class="week-row">
+      <view wx:for="{{weekdays}}" wx:key="*this" class="week-cell">{{item}}</view>
+    </view>
+    <view class="day-grid">
+      <view
+        wx:for="{{days}}"
+        wx:key="key"
+        class="day-cell {{item.empty ? 'is-empty' : ''}} {{item.selected ? 'is-selected' : ''}}"
+        data-date="{{item.date}}"
+        bindtap="selectDate"
+      >
+        <block wx:if="{{!item.empty}}">
+          <text class="day-number">{{item.day}}</text>
+          <view class="day-track {{item.hasEntry ? 'has-entry' : ''}}">
+            <view wx:if="{{item.hasEntry}}" class="day-signal" style="background: {{item.color || '#B9A89A'}};"></view>
+            <view wx:else class="day-rest-dot"></view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view class="timeline-card soft-panel">
+    <view class="timeline-heading">
+      <view>
+        <view class="timeline-title">当天记录</view>
+        <view class="timeline-date-card">
+          <view class="timeline-date-main">{{selectedDateLabel}}</view>
+          <view class="timeline-date-sub">{{selectedWeekdayLabel}}</view>
+        </view>
+      </view>
+      <view class="timeline-count">{{selectedEntries.length}} 条</view>
+    </view>
+    <view wx:if="{{monthRecordCount === 0}}" class="empty-state action-empty">
+      <view class="empty-mark review"></view>
+      <view class="empty-title">还没有记录</view>
+      <button class="primary-button empty-button" bindtap="goRecord">去记录一次</button>
+    </view>
+    <view wx:elif="{{selectedEntries.length === 0}}" class="empty-state action-empty">
+      <view class="empty-mark review"></view>
+      <view class="empty-title">这一天很安静</view>
+      <button class="primary-button empty-button" bindtap="goRecord">去记录一次</button>
+    </view>
+    <view wx:else class="timeline-list">
+      <view wx:for="{{selectedEntries}}" wx:for-index="entryIndex" wx:key="_id" class="entry-item {{entryIndex === 0 ? 'is-first' : ''}}">
+        <view class="entry-rail">
+          <view class="entry-swatch" style="background: {{item.moodColor || '#B9A89A'}};"></view>
+          <view class="entry-rail-line"></view>
+        </view>
+        <view class="entry-main">
+          <view class="entry-card-head">
+            <view class="entry-mood-group">
+              <view class="entry-mood">{{item.moodLabel}}</view>
+              <view class="entry-tone">情绪色签</view>
+            </view>
+            <view class="entry-time-pill">{{item.displayTime}}</view>
+          </view>
+          <view wx:if="{{item.sceneLabels.length}}" class="entry-scenes">
+            <view wx:for="{{item.sceneLabels}}" wx:for-item="scene" wx:key="*this" class="entry-scene">{{scene}}</view>
+            <view wx:if="{{item.moreSceneCount}}" class="entry-scene more">+{{item.moreSceneCount}}</view>
+          </view>
+          <view wx:if="{{item.plainText}}" class="entry-text">{{item.plainText}}</view>
+          <view wx:if="{{!item.plainText}}" class="entry-text muted">无文字记录</view>
+          <button class="delete-text-button" data-id="{{item._id}}" bindtap="deleteEntry" aria-label="删除记录">
+            删除记录
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+  </block>
+  <sixu-modal modal="{{modal}}" bindcancel="onModalCancel" bindconfirm="onModalConfirm" bindinputchange="onModalInput" />
+</view>

@@ -1,0 +1,111 @@
+<view class="page profile-page">
+  <view wx:if="{{locked}}" class="lock-screen">
+    <view class="lock-brand">私叙心情本</view>
+    <view class="lock-slogan">只属于你的情绪小本本</view>
+    <view class="lock-cover-panel">
+      <image class="lock-cover-image" src="/images/sixu/brand/sixu-moodbook-cover-720.jpg" mode="aspectFill" />
+    </view>
+    <view class="lock-card soft-panel">
+      <view class="lock-title">私叙已锁定</view>
+      <view class="lock-copy">解锁后查看我的。</view>
+      <button class="primary-button" bindtap="unlock">解锁</button>
+      <button class="secondary-button biometric-button" bindtap="unlock">使用面容/指纹</button>
+    </view>
+  </view>
+  <block wx:else>
+    <view class="page-header">
+      <view class="page-title">我的</view>
+      <view class="profile-subtitle">我的私密档案</view>
+    </view>
+
+    <view class="achievement-grid">
+      <view class="achievement soft-panel">
+        <view class="achievement-label">总记录</view>
+        <view class="achievement-value">
+          <text>{{totalEntries}}</text>
+          <text class="achievement-unit">条</text>
+        </view>
+        <view class="achievement-mark mark-total"></view>
+      </view>
+      <view class="achievement soft-panel">
+        <view class="achievement-label">记录天数</view>
+        <view class="achievement-value">
+          <text>{{activeDays}}</text>
+          <text class="achievement-unit">天</text>
+        </view>
+        <view class="achievement-mark mark-days"></view>
+      </view>
+      <view class="achievement soft-panel">
+        <view class="achievement-label">连续天数</view>
+        <view class="achievement-value">
+          <text>{{streakDays}}</text>
+          <text class="achievement-unit">天</text>
+        </view>
+        <view class="achievement-mark mark-streak"></view>
+      </view>
+    </view>
+
+    <view class="soft-panel quiet-panel privacy-panel" bindtap="openPrivacySettings">
+      <image class="asset-icon setting-icon-image" src="/images/sixu/icons/privacy-lock.png" mode="aspectFit" />
+      <view class="setting-main">
+        <view class="setting-title">隐私与数据</view>
+      </view>
+      <view class="privacy-state">
+        <text>本地隐私锁</text>
+        <text>{{settings.lockEnabled ? '已开启' : '未开启'}}</text>
+        <text class="privacy-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="soft-panel quiet-panel custom-panel">
+      <view class="custom-heading">
+        <view class="section-title">自定义情绪</view>
+      </view>
+      <view class="custom-body">
+        <view class="custom-add-tile" bindtap="openMoodModal" aria-role="button" aria-label="添加情绪">
+          <view class="tile-plus">+</view>
+          <view class="tile-label">添加情绪</view>
+        </view>
+        <view class="tag-row">
+          <view wx:for="{{displayMoodTags}}" wx:key="key" class="profile-tag {{item.toneClass}}">
+            <text class="profile-tag-label">{{item.label}}</text>
+            <view wx:if="{{item.custom}}" class="tag-delete" data-key="{{item.key}}" bindtap="deleteMood" aria-role="button" aria-label="删除{{item.label}}">
+              <image class="tag-delete-icon" src="/images/sixu/icons/close.png" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="soft-panel quiet-panel custom-panel">
+      <view class="custom-heading scene-custom-heading">
+        <view class="section-title">自定义场景</view>
+      </view>
+      <view class="custom-body">
+        <view class="custom-add-tile" bindtap="openSceneModal" aria-role="button" aria-label="添加场景">
+          <view class="tile-plus">+</view>
+          <view class="tile-label">添加场景</view>
+        </view>
+        <view class="tag-row">
+          <view wx:for="{{displaySceneTags}}" wx:key="key" class="profile-tag {{item.toneClass}}">
+            <text class="profile-tag-label">{{item.label}}</text>
+            <view wx:if="{{item.custom}}" class="tag-delete" data-key="{{item.key}}" bindtap="deleteScene" aria-role="button" aria-label="删除{{item.label}}">
+              <image class="tag-delete-icon" src="/images/sixu/icons/close.png" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="about-card">
+      <view class="about-text">仅作记录，不提供医疗或心理咨询服务。</view>
+      <view class="about-vase">
+        <view class="vase-body"></view>
+        <view class="vase-leaf leaf-a"></view>
+        <view class="vase-leaf leaf-b"></view>
+        <view class="vase-leaf leaf-c"></view>
+      </view>
+    </view>
+  </block>
+  <sixu-modal modal="{{modal}}" bindcancel="onModalCancel" bindconfirm="onModalConfirm" bindinputchange="onModalInput" />
+</view>

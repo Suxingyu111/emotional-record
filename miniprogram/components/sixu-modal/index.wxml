@@ -1,0 +1,43 @@
+<view wx:if="{{modal.visible}}" class="sixu-modal-mask" catchtouchmove="noop">
+  <view class="sixu-modal {{modal.variant || ''}}">
+    <view class="sixu-modal-mark {{modal.variant || ''}}">
+      <view class="mark-core"></view>
+    </view>
+    <view class="sixu-modal-title">{{modal.title}}</view>
+    <view class="sixu-modal-copy">{{modal.copy}}</view>
+
+    <input
+      wx:if="{{modal.showInput}}"
+      class="sixu-modal-input {{modal.variant === 'danger' ? 'is-danger' : ''}}"
+      value="{{modal.inputValue}}"
+      password="{{modal.inputMode === 'passcode'}}"
+      type="{{modal.inputType || 'text'}}"
+      maxlength="{{modal.maxlength || -1}}"
+      placeholder="{{modal.inputPlaceholder}}"
+      placeholder-class="sixu-input-placeholder"
+      bindinput="onInput"
+    />
+
+    <view wx:if="{{modal.showProgress}}" class="sixu-progress">
+      <view class="sixu-progress-fill"></view>
+    </view>
+
+    <view class="sixu-modal-actions {{modal.single ? 'single' : ''}}">
+      <button
+        wx:if="{{!modal.single}}"
+        class="sixu-modal-button secondary"
+        hover-class="none"
+        bindtap="onCancel"
+      >
+        {{modal.cancelText || '取消'}}
+      </button>
+      <button
+        class="sixu-modal-button {{modal.confirmType === 'danger' ? 'danger' : 'primary'}}"
+        hover-class="none"
+        bindtap="onConfirm"
+      >
+        {{modal.confirmText || '确定'}}
+      </button>
+    </view>
+  </view>
+</view>

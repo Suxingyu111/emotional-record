@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "情绪复盘",
+  "usingComponents": {
+    "sixu-modal": "../../components/sixu-modal/index"
+  }
+}

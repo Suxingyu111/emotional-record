@@ -1,0 +1,16 @@
+.agents/
+.firecrawl/
+.npm-cache/
+node_modules/
+.codegraph/
+project.private.config.json
+.DS_Store
+*.log
+.env
+.env.*
+*.local
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*.orig

@@ -1,0 +1,15 @@
+<view class="tab-shell">
+  <view class="tab-bar">
+    <view
+      wx:for="{{list}}"
+      wx:key="pagePath"
+      class="tab-item {{selected === index ? 'is-active' : ''}}"
+      data-index="{{index}}"
+      aria-label="{{item.text}}"
+      role="button"
+      bindtap="switchTab"
+    >
+      <image class="tab-icon" src="{{selected === index ? item.activeIconPath : item.iconPath}}" mode="aspectFit" />
+    </view>
+  </view>
+</view>

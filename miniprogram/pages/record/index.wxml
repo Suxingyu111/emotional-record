@@ -1,0 +1,143 @@
+<view class="page record-page">
+  <view wx:if="{{showLaunchCover}}" class="launch-cover">
+    <image class="launch-cover-image" src="/images/sixu/brand/sixu-moodbook-cover-720.jpg" mode="aspectFill" />
+    <view class="launch-cover-scrim"></view>
+    <view class="launch-cover-content">
+      <view class="launch-cover-title">私叙心情本</view>
+      <view class="launch-cover-subtitle">只属于你的情绪小本本</view>
+      <view class="launch-cover-pill">本地加密 · 只给自己看</view>
+    </view>
+  </view>
+  <view wx:elif="{{locked}}" class="lock-screen">
+    <view class="lock-brand">私叙心情本</view>
+    <view class="lock-slogan">只属于你的情绪小本本</view>
+    <view class="lock-cover-panel">
+      <image class="lock-cover-image" src="/images/sixu/brand/sixu-moodbook-cover-720.jpg" mode="aspectFill" />
+    </view>
+    <view class="lock-card soft-panel">
+      <view class="lock-title">私叙已锁定</view>
+      <view class="lock-copy">输入口令后继续。</view>
+      <button class="primary-button" bindtap="unlock">解锁</button>
+      <button class="secondary-button biometric-button" bindtap="unlock">使用面容/指纹</button>
+    </view>
+  </view>
+  <block wx:else>
+  <view class="record-top">
+    <view class="hero-title">记录此刻</view>
+    <view class="hero-top">
+      <view class="record-date">{{today}}　{{weekday}}</view>
+      <view class="private-badge">
+        <view class="badge-lock"></view>
+        <text>仅自己可见</text>
+      </view>
+    </view>
+    <view class="phrase-card">
+      <view class="phrase">{{phrase}}</view>
+      <view class="leaf-sprig">
+        <view class="leaf leaf-one"></view>
+        <view class="leaf leaf-two"></view>
+        <view class="leaf leaf-three"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section mood-section soft-panel">
+    <view class="section-heading">
+      <view>
+        <view class="section-title">现在的感受</view>
+        <view class="section-note">左右翻页，选择最贴近的一种</view>
+      </view>
+    </view>
+    <swiper class="mood-swiper" current="{{moodPageIndex}}" bindchange="onMoodPageChange" duration="260" circular="{{false}}">
+      <swiper-item wx:for="{{moodPages}}" wx:key="key">
+        <view class="mood-page-grid">
+          <view
+            wx:for="{{item.items}}"
+            wx:key="key"
+            class="mood-card {{selectedMoodKey === item.key ? 'is-active' : ''}} {{item.spectrumClass}}"
+            data-key="{{item.key}}"
+            bindtap="selectMood"
+          >
+            <view class="mood-orb" style="background: {{item.color}};">
+              <view class="mood-orb-core"></view>
+              <view class="mood-orb-ring"></view>
+            </view>
+            <view class="mood-card-copy">
+              <view class="mood-label">{{item.label}}</view>
+              <view class="mood-meta">{{item.levelText}} {{item.scoreText}}</view>
+            </view>
+            <view class="mood-wave">
+              <view class="mood-wave-line line-one"></view>
+              <view class="mood-wave-line line-two"></view>
+              <view class="mood-wave-line line-three"></view>
+            </view>
+          </view>
+        </view>
+      </swiper-item>
+    </swiper>
+    <view class="mood-pager" wx:if="{{moodPages.length > 1}}">
+      <view
+        class="mood-page-button {{moodPageIndex === 0 ? 'is-disabled' : ''}}"
+        data-direction="-1"
+        bindtap="turnMoodPage"
+      >‹</view>
+      <view class="mood-page-dots">
+        <view
+          wx:for="{{moodPages}}"
+          wx:key="key"
+          wx:for-index="pageIndex"
+          class="mood-page-dot {{moodPageIndex === pageIndex ? 'active' : ''}}"
+          data-page="{{pageIndex}}"
+          bindtap="goMoodPage"
+        ></view>
+      </view>
+      <view
+        class="mood-page-button {{moodPageIndex === moodPages.length - 1 ? 'is-disabled' : ''}}"
+        data-direction="1"
+        bindtap="turnMoodPage"
+      >›</view>
+    </view>
+  </view>
+
+  <view class="section scene-section">
+    <view class="section-heading">
+      <view class="section-title">它出现在哪里</view>
+    </view>
+    <view class="scene-grid">
+      <view
+        wx:for="{{scenes}}"
+        wx:key="key"
+        class="scene-chip {{item.toneClass}} {{item.selected ? 'is-selected' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="toggleScene"
+      >
+        {{item.label}}
+      </view>
+      <button class="scene-chip scene-add-button" bindtap="openCustomSceneModal">+ 自定义场景</button>
+    </view>
+  </view>
+
+  <view class="section writing-section">
+    <view class="section-heading">
+      <view class="section-title">写一句给自己看的话（可选）</view>
+    </view>
+    <textarea
+      class="journal-input"
+      value="{{text}}"
+      maxlength="{{textMaxLength}}"
+      placeholder="此刻的你，想对自己说些什么..."
+      placeholder-class="input-placeholder"
+      bindinput="onInput"
+    />
+    <view class="journal-counter">{{textLength}}/{{textMaxLength}}</view>
+  </view>
+
+  <view class="save-bar">
+    <button class="primary-button save-button" loading="{{saving}}" bindtap="saveEntry">保存</button>
+  </view>
+
+  <view class="record-bottom-spacer"></view>
+  <view wx:if="{{toastMessage}}" class="record-toast">{{toastMessage}}</view>
+  </block>
+  <sixu-modal modal="{{modal}}" bindcancel="onModalCancel" bindconfirm="onModalConfirm" bindinputchange="onModalInput" />
+</view>

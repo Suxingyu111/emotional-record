@@ -1,0 +1,45 @@
+{
+  "pages": [
+    "pages/record/index",
+    "pages/calendar/index",
+    "pages/review/index",
+    "pages/privacy/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "backgroundColor": "#FFFDF8",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#FFFDF8",
+    "navigationBarTitleText": "私叙心情本",
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8A7A70",
+    "selectedColor": "#F26F5E",
+    "backgroundColor": "#FFFDF8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/record/index",
+        "text": "记录"
+      },
+      {
+        "pagePath": "pages/calendar/index",
+        "text": "日历"
+      },
+      {
+        "pagePath": "pages/review/index",
+        "text": "复盘"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

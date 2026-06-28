@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "隐私与数据",
+  "usingComponents": {
+    "sixu-modal": "../../components/sixu-modal/index"
+  }
+}

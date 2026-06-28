@@ -1,0 +1,125 @@
+<view class="page review-page">
+  <view wx:if="{{locked}}" class="lock-screen">
+    <view class="lock-brand">私叙心情本</view>
+    <view class="lock-slogan">只属于你的情绪小本本</view>
+    <view class="lock-cover-panel">
+      <image class="lock-cover-image" src="/images/sixu/brand/sixu-moodbook-cover-720.jpg" mode="aspectFill" />
+    </view>
+    <view class="lock-card soft-panel">
+      <view class="lock-title">私叙已锁定</view>
+      <view class="lock-copy">解锁后查看复盘。</view>
+      <button class="primary-button" bindtap="unlock">解锁</button>
+      <button class="secondary-button biometric-button" bindtap="unlock">使用面容/指纹</button>
+    </view>
+  </view>
+  <block wx:else>
+  <view class="page-header">
+    <view class="page-title">阶段复盘</view>
+    <view class="review-copy">温柔回顾，理解自己，继续前行。</view>
+  </view>
+
+  <view class="period-tabs">
+    <view class="period-tab {{period === 'week' ? 'active' : ''}}" data-period="week" bindtap="switchPeriod">周</view>
+    <view class="period-tab {{period === 'month' ? 'active' : ''}}" data-period="month" bindtap="switchPeriod">月</view>
+    <view class="period-tab {{period === 'quarter' ? 'active' : ''}}" data-period="quarter" bindtap="switchPeriod">季度</view>
+  </view>
+
+  <view class="review-period-card">
+    <button class="review-period-arrow" data-offset="-1" bindtap="shiftPeriod" aria-label="{{previousPeriodLabel}}">‹</button>
+    <view class="review-period-main">
+      <view class="review-period-subtitle">{{periodSubtitle}}</view>
+      <view class="review-period-title">{{periodTitle}}</view>
+    </view>
+    <button class="review-period-arrow" data-offset="1" bindtap="shiftPeriod" aria-label="{{nextPeriodLabel}}">›</button>
+  </view>
+
+  <view class="overview-grid">
+    <view class="metric soft-panel">
+      <view class="metric-label">记录数</view>
+      <view class="metric-value"><text>{{stats.recordCount || 0}}</text><text class="metric-unit">条</text></view>
+      <view class="metric-delta {{metricDeltaTones.recordCount}}">{{comparisonLabel}} {{metricDeltas.recordCount}}</view>
+    </view>
+    <view class="metric soft-panel">
+      <view class="metric-label">记录天数</view>
+      <view class="metric-value"><text>{{stats.activeDays || 0}}</text><text class="metric-unit">天</text></view>
+      <view class="metric-delta {{metricDeltaTones.activeDays}}">{{comparisonLabel}} {{metricDeltas.activeDays}}</view>
+    </view>
+    <view class="metric soft-panel">
+      <view class="metric-label">明显起伏</view>
+      <view class="metric-value"><text>{{stats.volatilityCount || 0}}</text><text class="metric-unit">天</text></view>
+      <view class="metric-delta {{metricDeltaTones.volatilityCount}}">{{comparisonLabel}} {{metricDeltas.volatilityCount}}</view>
+    </view>
+  </view>
+
+  <view class="soft-panel chart-panel">
+    <view class="chart-heading">
+      <view>
+        <view class="section-title">情绪起伏趋势（0-10 分）</view>
+      </view>
+      <view class="chart-caption">高分更轻</view>
+    </view>
+    <view wx:if="{{trendPoints.length === 0}}" class="empty-state">还没有趋势</view>
+    <scroll-view wx:else class="trend-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="trend-chart" style="width: {{trendPoints.length <= 7 ? 100 : trendPoints.length * 15}}%;">
+        <view class="trend-axis-label axis-high">10</view>
+        <view class="trend-axis-label axis-mid">5</view>
+        <view class="trend-axis-label axis-low">0</view>
+        <view class="trend-line high"></view>
+        <view class="trend-line mid"></view>
+        <view class="trend-line low"></view>
+        <view class="trend-segment-layer">
+          <view wx:for="{{trendSegments}}" wx:key="key" class="trend-segment" style="left: {{item.left}}%; bottom: {{item.bottom}}%; width: {{item.width}}%; transform: rotate({{item.angle}}deg);"></view>
+        </view>
+        <view wx:for="{{trendPoints}}" wx:key="date" class="trend-point-wrap">
+          <view class="trend-point {{item.tone}} {{item.featured ? 'is-featured' : ''}}" style="bottom: {{item.bottom}}%;">
+            <view wx:if="{{item.featured}}" class="trend-score">{{item.scoreText}}</view>
+          </view>
+          <view wx:if="{{item.axisLabel}}" class="trend-label">{{item.axisLabel}}</view>
+        </view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{trendInsight}}" class="trend-note">{{trendInsight}}</view>
+  </view>
+
+  <view class="review-lower-grid">
+  <view class="soft-panel chart-panel compact-chart-panel">
+    <view class="chart-heading">
+      <view>
+        <view class="section-title">情绪分布</view>
+      </view>
+    </view>
+    <view wx:if="{{moodRows.length === 0}}" class="empty-state">还没有数据</view>
+    <view wx:else class="donut-layout">
+      <view class="donut-chart" style="background: {{donutGradient}};">
+        <view class="donut-hole">
+          <view class="donut-label">{{donutTopLabel}}</view>
+          <view class="donut-value">{{donutTopPercent}}</view>
+        </view>
+      </view>
+      <view class="legend-list">
+        <view wx:for="{{moodRows}}" wx:key="key" class="legend-row">
+          <view class="legend-color" style="background: {{item.color}};"></view>
+          <view class="legend-name">{{item.label}}</view>
+          <view class="legend-value">{{item.percentText}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="soft-panel chart-panel compact-chart-panel">
+    <view class="chart-heading">
+      <view>
+        <view class="section-title">场景分布 Top5</view>
+      </view>
+    </view>
+    <view wx:if="{{sceneRows.length === 0}}" class="empty-state">还没有场景</view>
+    <view wx:for="{{sceneRows}}" wx:key="key" class="bar-row">
+      <view class="bar-label">{{item.label}}</view>
+      <view class="bar-track"><view class="bar-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view></view>
+      <view class="bar-value">{{item.percentText}}</view>
+    </view>
+  </view>
+  </view>
+  </block>
+  <sixu-modal modal="{{modal}}" bindcancel="onModalCancel" bindconfirm="onModalConfirm" bindinputchange="onModalInput" />
+</view>

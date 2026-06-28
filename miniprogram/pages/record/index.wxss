@@ -1,0 +1,638 @@
+.record-page {
+  padding-bottom: 40rpx;
+}
+
+.lock-card {
+  max-width: 560rpx;
+  margin: 0 auto;
+}
+
+.lock-mark {
+  width: 296rpx;
+  height: 232rpx;
+  margin: 0 auto 52rpx;
+  border-radius: 20rpx;
+  border: 0;
+  background:
+    radial-gradient(circle at 22% 72%, rgba(143, 202, 160, 0.42) 0 18rpx, transparent 19rpx),
+    radial-gradient(circle at 78% 62%, rgba(143, 202, 160, 0.38) 0 16rpx, transparent 17rpx),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 250, 241, 0.96));
+  box-shadow: 0 18rpx 48rpx rgba(118, 86, 56, 0.1);
+  position: relative;
+}
+
+.lock-mark::before {
+  content: "";
+  position: absolute;
+  left: 96rpx;
+  top: 72rpx;
+  width: 104rpx;
+  height: 82rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(180deg, #ffc09d, #ef9f76);
+  box-shadow: inset 0 0 0 3rpx rgba(151, 96, 55, 0.12);
+}
+
+.lock-mark::after {
+  content: "";
+  position: absolute;
+  left: 112rpx;
+  top: 34rpx;
+  width: 70rpx;
+  height: 62rpx;
+  border: 10rpx solid rgba(176, 164, 148, 0.46);
+  border-bottom: 0;
+  border-radius: 48rpx 48rpx 0 0;
+}
+
+.lock-title {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #2f2925;
+  text-align: center;
+}
+
+.lock-copy {
+  margin: 18rpx 0 58rpx;
+  color: #8a7a70;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.biometric-button {
+  margin-top: 22rpx;
+  border-color: rgba(151, 140, 126, 0.38);
+  color: #6f8f78;
+}
+
+.record-top {
+  padding: 0;
+}
+
+.hero-top {
+  margin-top: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.record-date {
+  min-width: 0;
+  color: #5f554e;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.hero-title {
+  color: #2f2925;
+  font-size: 42rpx;
+  line-height: 1.22;
+  font-weight: 800;
+  max-width: 430rpx;
+}
+
+.private-badge {
+  min-height: 48rpx;
+  padding: 0 16rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #9a6a26;
+  background: rgba(255, 248, 236, 0.9);
+  border: 1rpx solid rgba(211, 156, 76, 0.28);
+  font-size: 22rpx;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-lock {
+  position: relative;
+  width: 18rpx;
+  height: 16rpx;
+  border-radius: 4rpx;
+  border: 2rpx solid #b8843d;
+}
+
+.badge-lock::before {
+  content: "";
+  position: absolute;
+  left: 3rpx;
+  top: -10rpx;
+  width: 8rpx;
+  height: 10rpx;
+  border: 2rpx solid #b8843d;
+  border-bottom: 0;
+  border-radius: 8rpx 8rpx 0 0;
+}
+
+.phrase-card {
+  position: relative;
+  margin-top: 32rpx;
+  min-height: 142rpx;
+  padding: 30rpx 168rpx 26rpx 34rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(229, 178, 106, 0.62);
+  background: rgba(255, 252, 247, 0.78);
+  overflow: hidden;
+}
+
+.phrase {
+  flex: 1;
+  color: #6f6258;
+  font-size: 29rpx;
+  line-height: 1.9;
+}
+
+.leaf-sprig {
+  position: absolute;
+  right: 36rpx;
+  bottom: 26rpx;
+  width: 96rpx;
+  height: 82rpx;
+  border-left: 3rpx solid rgba(111, 177, 132, 0.38);
+  border-radius: 50%;
+  transform: rotate(38deg);
+}
+
+.leaf {
+  position: absolute;
+  width: 30rpx;
+  height: 18rpx;
+  border-radius: 30rpx 0 30rpx 0;
+  background: rgba(143, 202, 160, 0.55);
+}
+
+.leaf-one {
+  left: 8rpx;
+  top: 10rpx;
+  transform: rotate(-58deg);
+}
+
+.leaf-two {
+  left: 34rpx;
+  top: 32rpx;
+  transform: rotate(128deg);
+}
+
+.leaf-three {
+  left: 12rpx;
+  top: 54rpx;
+  transform: rotate(-42deg);
+}
+
+.section {
+  margin-top: 36rpx;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.section-note {
+  color: #8a7a70;
+  font-size: 23rpx;
+  line-height: 1.5;
+}
+
+.mood-section {
+  padding: 26rpx 20rpx 22rpx;
+  overflow: hidden;
+}
+
+.mood-swiper {
+  margin-top: 22rpx;
+  height: 344rpx;
+}
+
+.mood-page-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+}
+
+.mood-card {
+  position: relative;
+  min-height: 154rpx;
+  padding: 18rpx 16rpx 14rpx;
+  border-radius: 18rpx;
+  color: #2f2925;
+  border: 1rpx solid rgba(222, 199, 174, 0.56);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.88), rgba(255, 251, 244, 0.74)),
+    rgba(255, 252, 247, 0.82);
+  box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.62);
+  overflow: hidden;
+  transition: opacity 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.mood-card::after {
+  content: "";
+  position: absolute;
+  right: -30rpx;
+  top: -44rpx;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.mood-card.is-active {
+  border-color: #6fb184;
+  background:
+    linear-gradient(150deg, rgba(244, 255, 247, 0.94), rgba(255, 251, 244, 0.78)),
+    rgba(255, 252, 247, 0.9);
+  box-shadow: 0 0 0 3rpx rgba(111, 177, 132, 0.14), 0 14rpx 28rpx rgba(111, 177, 132, 0.12);
+}
+
+.mood-orb {
+  position: relative;
+  z-index: 1;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  box-shadow: 0 8rpx 18rpx rgba(47, 41, 37, 0.08);
+  overflow: hidden;
+}
+
+.mood-orb-core {
+  position: absolute;
+  left: 14rpx;
+  top: 12rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.mood-orb-ring {
+  position: absolute;
+  left: 8rpx;
+  top: 8rpx;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(255, 255, 255, 0.52);
+}
+
+.mood-card-copy {
+  position: relative;
+  z-index: 1;
+  margin-top: 14rpx;
+}
+
+.mood-label {
+  font-size: 27rpx;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.mood-meta {
+  margin-top: 6rpx;
+  color: #8a7a70;
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.mood-wave {
+  position: absolute;
+  right: 14rpx;
+  bottom: 16rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 5rpx;
+  opacity: 0.52;
+}
+
+.mood-wave-line {
+  width: 6rpx;
+  border-radius: 999rpx;
+  background: rgba(111, 177, 132, 0.72);
+}
+
+.line-one {
+  height: 18rpx;
+}
+
+.line-two {
+  height: 32rpx;
+}
+
+.line-three {
+  height: 24rpx;
+}
+
+.spectrum-1 .mood-wave-line,
+.spectrum-4 .mood-wave-line {
+  background: rgba(255, 138, 101, 0.62);
+}
+
+.spectrum-2 .mood-wave-line,
+.spectrum-5 .mood-wave-line {
+  background: rgba(111, 147, 196, 0.64);
+}
+
+.mood-pager {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18rpx;
+}
+
+.mood-page-button {
+  width: 52rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6f8f78;
+  background: rgba(232, 246, 235, 0.84);
+  border: 1rpx solid rgba(111, 177, 132, 0.18);
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mood-page-button.is-disabled {
+  opacity: 0.36;
+}
+
+.mood-page-dots {
+  min-height: 44rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.mood-page-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: rgba(222, 199, 174, 0.72);
+}
+
+.mood-page-dot.active {
+  width: 34rpx;
+  border-radius: 999rpx;
+  background: #6fb184;
+}
+
+.scene-grid {
+  margin-top: 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.scene-chip {
+  --scene-text: #75685f;
+  --scene-bg: rgba(255, 247, 239, 0.86);
+  --scene-border: rgba(255, 138, 101, 0.15);
+  --scene-selected-text: #3e6f53;
+  --scene-selected-bg: rgba(227, 245, 231, 0.98);
+  --scene-selected-border: rgba(78, 143, 101, 0.56);
+  --scene-shadow: rgba(88, 141, 104, 0.16);
+  --scene-dot: #6fb184;
+  position: relative;
+  min-height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  background: var(--scene-bg);
+  color: var(--scene-text);
+  border: 1rpx solid var(--scene-border);
+  font-weight: 600;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.scene-tone-0 {
+  --scene-text: #d7644f;
+  --scene-bg: rgba(255, 232, 222, 0.9);
+  --scene-border: rgba(239, 127, 97, 0.34);
+  --scene-selected-text: #b94834;
+  --scene-selected-bg: rgba(255, 221, 209, 0.98);
+  --scene-selected-border: rgba(231, 100, 75, 0.66);
+  --scene-shadow: rgba(231, 100, 75, 0.18);
+  --scene-dot: #ef7259;
+}
+
+.scene-tone-1 {
+  --scene-text: #b8893c;
+  --scene-bg: rgba(255, 244, 219, 0.92);
+  --scene-border: rgba(224, 169, 74, 0.34);
+  --scene-selected-text: #936927;
+  --scene-selected-bg: rgba(255, 236, 190, 0.98);
+  --scene-selected-border: rgba(205, 143, 45, 0.66);
+  --scene-shadow: rgba(205, 143, 45, 0.16);
+  --scene-dot: #d49a39;
+}
+
+.scene-tone-2 {
+  --scene-text: #a87443;
+  --scene-bg: rgba(255, 238, 220, 0.9);
+  --scene-border: rgba(206, 139, 82, 0.32);
+  --scene-selected-text: #83562c;
+  --scene-selected-bg: rgba(255, 227, 200, 0.98);
+  --scene-selected-border: rgba(188, 112, 60, 0.64);
+  --scene-shadow: rgba(188, 112, 60, 0.16);
+  --scene-dot: #c47645;
+}
+
+.scene-tone-3 {
+  --scene-text: #5b9671;
+  --scene-bg: rgba(232, 246, 235, 0.92);
+  --scene-border: rgba(99, 165, 120, 0.34);
+  --scene-selected-text: #3f7955;
+  --scene-selected-bg: rgba(218, 241, 225, 0.98);
+  --scene-selected-border: rgba(78, 143, 101, 0.66);
+  --scene-shadow: rgba(78, 143, 101, 0.17);
+  --scene-dot: #5aa46e;
+}
+
+.scene-tone-4 {
+  --scene-text: #4f927f;
+  --scene-bg: rgba(224, 246, 239, 0.92);
+  --scene-border: rgba(87, 163, 137, 0.32);
+  --scene-selected-text: #327966;
+  --scene-selected-bg: rgba(210, 241, 231, 0.98);
+  --scene-selected-border: rgba(64, 145, 120, 0.64);
+  --scene-shadow: rgba(64, 145, 120, 0.16);
+  --scene-dot: #4aa487;
+}
+
+.scene-tone-5 {
+  --scene-text: #4c879b;
+  --scene-bg: rgba(226, 244, 248, 0.92);
+  --scene-border: rgba(91, 157, 176, 0.32);
+  --scene-selected-text: #326d82;
+  --scene-selected-bg: rgba(211, 238, 245, 0.98);
+  --scene-selected-border: rgba(70, 139, 162, 0.64);
+  --scene-shadow: rgba(70, 139, 162, 0.15);
+  --scene-dot: #4a9bb4;
+}
+
+.scene-tone-6 {
+  --scene-text: #5e86b4;
+  --scene-bg: rgba(232, 241, 253, 0.92);
+  --scene-border: rgba(104, 151, 202, 0.3);
+  --scene-selected-text: #436f9f;
+  --scene-selected-bg: rgba(218, 234, 253, 0.98);
+  --scene-selected-border: rgba(88, 134, 190, 0.62);
+  --scene-shadow: rgba(88, 134, 190, 0.15);
+  --scene-dot: #628dc3;
+}
+
+.scene-tone-7 {
+  --scene-text: #7a83b7;
+  --scene-bg: rgba(238, 240, 253, 0.92);
+  --scene-border: rgba(126, 135, 190, 0.28);
+  --scene-selected-text: #6069a2;
+  --scene-selected-bg: rgba(228, 231, 251, 0.98);
+  --scene-selected-border: rgba(109, 118, 175, 0.6);
+  --scene-shadow: rgba(109, 118, 175, 0.14);
+  --scene-dot: #7782bd;
+}
+
+.scene-tone-8 {
+  --scene-text: #b36b86;
+  --scene-bg: rgba(255, 235, 242, 0.92);
+  --scene-border: rgba(205, 111, 145, 0.28);
+  --scene-selected-text: #954b69;
+  --scene-selected-bg: rgba(255, 224, 235, 0.98);
+  --scene-selected-border: rgba(188, 89, 124, 0.6);
+  --scene-shadow: rgba(188, 89, 124, 0.14);
+  --scene-dot: #c16082;
+}
+
+.scene-tone-9 {
+  --scene-text: #bd715f;
+  --scene-bg: rgba(255, 237, 231, 0.92);
+  --scene-border: rgba(210, 117, 93, 0.3);
+  --scene-selected-text: #9e5847;
+  --scene-selected-bg: rgba(255, 226, 218, 0.98);
+  --scene-selected-border: rgba(192, 96, 75, 0.62);
+  --scene-shadow: rgba(192, 96, 75, 0.14);
+  --scene-dot: #cc705c;
+}
+
+.scene-tone-10 {
+  --scene-text: #9a8052;
+  --scene-bg: rgba(249, 241, 224, 0.92);
+  --scene-border: rgba(183, 146, 82, 0.3);
+  --scene-selected-text: #7d663d;
+  --scene-selected-bg: rgba(245, 232, 202, 0.98);
+  --scene-selected-border: rgba(163, 125, 64, 0.62);
+  --scene-shadow: rgba(163, 125, 64, 0.14);
+  --scene-dot: #aa8548;
+}
+
+.scene-tone-11 {
+  --scene-text: #6e8d5b;
+  --scene-bg: rgba(238, 246, 225, 0.92);
+  --scene-border: rgba(122, 158, 91, 0.3);
+  --scene-selected-text: #567640;
+  --scene-selected-bg: rgba(227, 241, 206, 0.98);
+  --scene-selected-border: rgba(103, 143, 72, 0.62);
+  --scene-shadow: rgba(103, 143, 72, 0.14);
+  --scene-dot: #789b54;
+}
+
+.scene-chip.is-selected {
+  padding-left: 38rpx;
+  color: var(--scene-selected-text);
+  background: var(--scene-selected-bg);
+  border-width: 3rpx;
+  border-color: var(--scene-selected-border);
+  box-shadow: 0 8rpx 18rpx var(--scene-shadow);
+  transform: translateY(-2rpx);
+}
+
+.scene-chip.is-selected::before {
+  content: "";
+  position: absolute;
+  left: 16rpx;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: var(--scene-dot);
+  box-shadow: 0 0 0 5rpx rgba(255, 255, 255, 0.72);
+}
+
+.scene-add-button {
+  width: auto;
+  min-width: 190rpx;
+  line-height: normal;
+  color: #6f8f78;
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.journal-input {
+  margin-top: 20rpx;
+  width: 100%;
+  min-height: 192rpx;
+  padding: 26rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid rgba(222, 199, 174, 0.64);
+  background: rgba(255, 255, 255, 0.62);
+  color: #2f2925;
+  line-height: 1.7;
+}
+
+.journal-counter {
+  margin-top: 14rpx;
+  text-align: right;
+  color: #a39489;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.record-bottom-spacer {
+  height: 154rpx;
+}
+
+.save-bar {
+  margin-top: 28rpx;
+}
+
+.save-button {
+  width: 100%;
+}
+
+.record-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(276rpx + env(safe-area-inset-bottom));
+  z-index: 950;
+  min-width: 128rpx;
+  min-height: 72rpx;
+  padding: 0 32rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  background: rgba(47, 41, 37, 0.78);
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 800;
+  box-shadow: 0 12rpx 28rpx rgba(47, 41, 37, 0.16);
+}
+
+.record-toast::before {
+  content: "";
+  width: 18rpx;
+  height: 18rpx;
+  margin-right: 12rpx;
+  border-radius: 50%;
+  background: #8fcaa0;
+}
