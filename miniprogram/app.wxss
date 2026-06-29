@@ -329,6 +329,13 @@ button::after {
   margin-top: 22rpx;
 }
 
+.forgot-button {
+  margin-top: 16rpx;
+  color: #9c6a60;
+  border-color: rgba(156, 106, 96, 0.2);
+  background: rgba(255, 248, 242, 0.76);
+}
+
 .input-placeholder {
   color: #a39489;
 }

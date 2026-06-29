@@ -15,9 +15,12 @@ test("protects the privacy page with the same local privacy lock", () => {
 
   assert.match(privacyJs, /promptUnlock/);
   assert.match(privacyJs, /requestUnlock/);
+  assert.match(privacyJs, /forgotPasscode/);
+  assert.match(privacyJs, /handlePasscodeRecoveryConfirm/);
   assert.match(privacyJs, /const unlocked = await promptUnlock\(this\)/);
   assert.match(privacyWxml, /wx:if="{{locked}}"/);
   assert.match(privacyWxml, /bindtap="unlock"/);
+  assert.match(privacyWxml, /bindtap="forgotPasscode"/);
 });
 
 test("does not silently truncate local long-image exports", () => {
@@ -61,6 +64,9 @@ test("adds an explicit export confirmation and temp file cleanup", () => {
   const privacyJs = read("miniprogram/pages/privacy/index.js");
 
   assert.match(privacyJs, /exportConfirm/);
+  assert.match(privacyJs, /albumAuthFailed/);
+  assert.match(privacyJs, /openAlbumSettings/);
+  assert.match(privacyJs, /wx\.openSetting/);
   assert.match(privacyJs, /cleanupTempExportFile/);
   assert.match(privacyJs, /getFileSystemManager/);
 });
@@ -80,6 +86,23 @@ test("keeps local package export and import inside the mini program file space",
   assert.match(privacyJs, /restoreEncryptedEntries/);
   assert.match(privacyJs, /restoreLocalExportState/);
   assert.match(privacyWxml, /导入本地数据包/);
+});
+
+test("limits local package imports and handles privacy authorization failures", () => {
+  const privacyJs = read("miniprogram/pages/privacy/index.js");
+
+  assert.match(privacyJs, /MAX_LOCAL_DATA_PACKAGE_BYTES/);
+  assert.match(privacyJs, /calculateTextByteLength/);
+  assert.match(privacyJs, /数据包过大，请保留 2MB 以内的本机备份文件/);
+  assert.match(privacyJs, /isPrivacyAuthorizationError/);
+  assert.match(privacyJs, /需要微信隐私授权/);
+});
+
+test("shows local package and album boundaries directly on the privacy page", () => {
+  const privacyWxml = read("miniprogram/pages/privacy/index.wxml");
+
+  assert.match(privacyWxml, /数据包只保存在小程序本机文件空间/);
+  assert.match(privacyWxml, /长图会进入系统相册，销毁不会删除相册图片/);
 });
 
 test("keeps private devtools config out of git and disables upload source maps", () => {

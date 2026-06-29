@@ -9,7 +9,8 @@
       <view class="lock-title">私叙已锁定</view>
       <view class="lock-copy">解锁后管理数据。</view>
       <button class="primary-button" bindtap="unlock">解锁</button>
-      <button class="secondary-button biometric-button" bindtap="unlock">使用面容/指纹</button>
+      <button class="secondary-button biometric-button" bindtap="unlockWithFingerprint">使用指纹</button>
+      <button class="secondary-button forgot-button" bindtap="forgotPasscode">忘记口令？</button>
     </view>
   </view>
   <block wx:else>
@@ -36,17 +37,11 @@
   <view class="info-panel">
     <view class="info-line"><view class="info-dot"></view><text>不收集头像、昵称、手机号、定位。</text></view>
     <view class="info-line"><view class="info-dot"></view><text>记录只保存在这台设备，不随微信账号同步。</text></view>
-    <view class="info-line"><view class="info-dot"></view><text>导出和销毁都只处理本机数据。</text></view>
+    <view class="info-line"><view class="info-dot"></view><text>数据包只保存在小程序本机文件空间。</text></view>
+    <view class="info-line"><view class="info-dot"></view><text>长图会进入系统相册，销毁不会删除相册图片。</text></view>
   </view>
 
   <view class="soft-panel setting-panel">
-    <view class="setting-row">
-      <view>
-        <view class="status-title">隐藏底部广告</view>
-        <view class="muted">默认隐藏</view>
-      </view>
-      <switch checked="{{settings.hideAds}}" bindchange="toggleHideAds" color="#6FB184" />
-    </view>
     <view class="setting-row">
       <view>
         <view class="status-title">本地隐私锁</view>
@@ -56,10 +51,10 @@
     </view>
     <view class="setting-row">
       <view>
-        <view class="status-title">面容/指纹快捷解锁</view>
+        <view class="status-title">指纹快捷解锁</view>
         <view class="muted">{{settings.hasPasscode ? '同会话快捷解锁' : '需先设置口令'}}</view>
       </view>
-      <switch checked="{{settings.biometricEnabled}}" bindchange="toggleBiometric" color="#6FB184" />
+      <switch checked="{{settings.biometricEnabled}}" disabled="{{biometricSwitchPending}}" bindchange="toggleBiometric" color="#6FB184" />
     </view>
     <view wx:if="{{settings.hasPasscode}}" class="setting-actions">
       <button class="secondary-button" bindtap="setPasscode">修改口令</button>

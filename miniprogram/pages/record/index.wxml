@@ -18,7 +18,8 @@
       <view class="lock-title">私叙已锁定</view>
       <view class="lock-copy">输入口令后继续。</view>
       <button class="primary-button" bindtap="unlock">解锁</button>
-      <button class="secondary-button biometric-button" bindtap="unlock">使用面容/指纹</button>
+      <button class="secondary-button biometric-button" bindtap="unlockWithFingerprint">使用指纹</button>
+      <button class="secondary-button forgot-button" bindtap="forgotPasscode">忘记口令？</button>
     </view>
   </view>
   <block wx:else>

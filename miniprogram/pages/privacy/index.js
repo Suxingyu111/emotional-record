@@ -1,6 +1,7 @@
-const { getPrivacyAccepted, acceptPrivacy, getSettings, updateSetting, clearLocalPrivateData, setLockPasscode, unlockWithPasscode, getUsableBiometricModes, promptUnlock, requestUnlock, getLocalExportState, restoreLocalExportState } = require("../../services/local");
+const { getPrivacyAccepted, acceptPrivacy, getSettings, updateSetting, clearLocalPrivateData, setLockPasscode, unlockWithPasscode, getUsableBiometricModes, verifyBiometricForEnable, promptUnlock, requestUnlock, requestBiometricUnlock, getLocalExportState, restoreLocalExportState } = require("../../services/local");
 const { clearAllEntries, exportEncryptedEntries, listAllEntries, restoreEncryptedEntries } = require("../../services/entries");
 const { hiddenModal, showPageModal, hidePageModal, updatePageModalInput, showUnlockModal, resolveUnlockModal } = require("../../utils/sixuModal");
+const { showForgotPasscode, handlePasscodeRecoveryConfirm } = require("../../utils/passcodeRecovery");
 const { buildExportRows } = require("../../utils/exportRows");
 const { buildLocalDataPackage, createLocalDataPackageFileName, parseLocalDataPackage, serializeLocalDataPackage } = require("../../utils/exportPackage");
 
@@ -11,6 +12,7 @@ const EXPORT_HEADER_HEIGHT = 210;
 const EXPORT_ROW_BASE_HEIGHT = 72;
 const EXPORT_LINE_HEIGHT = 30;
 const LOCAL_DATA_PACKAGE_FILES_KEY = "sixu_local_data_package_files";
+const MAX_LOCAL_DATA_PACKAGE_BYTES = 2 * 1024 * 1024;
 
 Page({
   data: {
@@ -26,6 +28,7 @@ Page({
     modal: hiddenModal(),
     modalAction: "",
     modalInput: "",
+    biometricSwitchPending: false,
   },
 
   async onShow() {
@@ -51,11 +54,6 @@ Page({
     });
   },
 
-  toggleHideAds(event) {
-    updateSetting("hideAds", event.detail.value);
-    this.refresh();
-  },
-
   toggleLock(event) {
     if (event.detail.value && !this.data.settings.hasPasscode) {
       this.refresh();
@@ -68,26 +66,43 @@ Page({
   },
 
   async toggleBiometric(event) {
-    if (!event.detail.value) {
+    const nextEnabled = Boolean(event && event.detail && event.detail.value);
+    if (this.data.biometricSwitchPending) return;
+    if (!nextEnabled) {
       updateSetting("biometricEnabled", false);
       this.refresh();
       return;
     }
-    if (!this.data.settings.hasPasscode) {
-      wx.showToast({ title: "请先设置隐私锁口令", icon: "none" });
+    this.setData({
+      "settings.biometricEnabled": true,
+      biometricSwitchPending: true,
+    });
+    try {
+      if (!this.data.settings.hasPasscode) {
+        wx.showToast({ title: "请先设置隐私锁口令", icon: "none" });
+        return;
+      }
+      const modes = await getUsableBiometricModes();
+      if (!modes.length) {
+        wx.showToast({ title: "当前设备未启用指纹", icon: "none" });
+        return;
+      }
+      const verified = await verifyBiometricForEnable(modes);
+      if (!verified) {
+        updateSetting("biometricEnabled", false);
+        wx.showToast({ title: "验证未通过，已保持关闭", icon: "none" });
+        return;
+      }
+      updateSetting("biometricEnabled", true);
+      updateSetting("lockEnabled", true);
+      wx.showToast({ title: "已开启快捷解锁", icon: "success" });
+    } catch (error) {
+      updateSetting("biometricEnabled", false);
+      wx.showToast({ title: "验证未通过，已保持关闭", icon: "none" });
+    } finally {
+      this.setData({ biometricSwitchPending: false });
       this.refresh();
-      return;
     }
-    const modes = await getUsableBiometricModes();
-    if (!modes.length) {
-      wx.showToast({ title: "当前设备未启用面容或指纹", icon: "none" });
-      this.refresh();
-      return;
-    }
-    updateSetting("biometricEnabled", true);
-    updateSetting("lockEnabled", true);
-    this.refresh();
-    wx.showToast({ title: "已开启快捷解锁", icon: "success" });
   },
 
   setPasscode(options) {
@@ -125,6 +140,14 @@ Page({
 
   unlock() {
     requestUnlock(this);
+  },
+
+  unlockWithFingerprint() {
+    return requestBiometricUnlock(this);
+  },
+
+  forgotPasscode() {
+    showForgotPasscode(this);
   },
 
   openUnlockModal() {
@@ -299,13 +322,31 @@ Page({
         confirmText: "知道了",
       });
     } catch (error) {
-      showPageModal(this, "notice", {
-        variant: "danger",
-        title: "导出失败",
-        copy: "请检查相册授权或稍后再试。",
-        single: true,
-        confirmText: "知道了",
-      });
+      if (isPrivacyAuthorizationError(error)) {
+        showPageModal(this, "notice", {
+          variant: "danger",
+          title: "需要微信隐私授权",
+          copy: "请先确认小程序隐私保护指引，再重新保存长图。",
+          single: true,
+          confirmText: "知道了",
+        });
+      } else if (isAlbumAuthorizationError(error)) {
+        showPageModal(this, "albumAuthFailed", {
+          variant: "danger",
+          title: "需要相册权限",
+          copy: "请在系统设置中允许保存到相册，然后重新导出长图。",
+          cancelText: "稍后再说",
+          confirmText: "打开设置",
+        });
+      } else {
+        showPageModal(this, "notice", {
+          variant: "danger",
+          title: "导出失败",
+          copy: "请稍后再试。",
+          single: true,
+          confirmText: "知道了",
+        });
+      }
     } finally {
       this.setData({ exporting: false });
     }
@@ -417,6 +458,7 @@ Page({
 
   async onModalConfirm() {
     const action = this.data.modalAction;
+    if (await handlePasscodeRecoveryConfirm(this, action)) return;
     if (action === "setPasscode" || action === "setPasscodeForExport") {
       try {
         await setLockPasscode(this.data.modalInput);
@@ -497,7 +539,7 @@ Page({
         showPageModal(this, "unlockFailed", {
           variant: "danger",
           title: "口令不正确",
-          copy: "再试一次，或使用系统面容/指纹快捷解锁。",
+          copy: "再试一次，或使用系统指纹快捷解锁。",
           cancelText: "取消",
           confirmText: "重新输入",
         });
@@ -511,6 +553,11 @@ Page({
     if (action === "exportConfirm") {
       hidePageModal(this);
       this.runExportData();
+      return;
+    }
+    if (action === "albumAuthFailed") {
+      hidePageModal(this);
+      openAlbumSettings();
       return;
     }
     if (action === "packageExportConfirm") {
@@ -578,6 +625,21 @@ function cleanupTempExportFile(filePath) {
   }
 }
 
+function isAlbumAuthorizationError(error) {
+  const message = String((error && (error.errMsg || error.message)) || "");
+  return /auth deny|permission|scope\.writePhotosAlbum|saveImageToPhotosAlbum:fail/i.test(message);
+}
+
+function isPrivacyAuthorizationError(error) {
+  const message = String((error && (error.errMsg || error.message)) || "");
+  return /privacy|隐私|agreePrivacy|privacy authorization|用户未同意|隐私保护指引/i.test(message);
+}
+
+function openAlbumSettings() {
+  if (typeof wx === "undefined" || typeof wx.openSetting !== "function") return;
+  wx.openSetting({ fail: () => {} });
+}
+
 function readLocalFileAsText(filePath) {
   if (!wx.getFileSystemManager) {
     return Promise.reject(new Error("当前微信版本不支持读取本地数据包。"));
@@ -586,10 +648,25 @@ function readLocalFileAsText(filePath) {
     wx.getFileSystemManager().readFile({
       filePath,
       encoding: "utf8",
-      success: (res) => resolve(res.data),
+      success: (res) => {
+        const content = String(res.data || "");
+        if (calculateTextByteLength(content) > MAX_LOCAL_DATA_PACKAGE_BYTES) {
+          reject(new Error("数据包过大，请保留 2MB 以内的本机备份文件。"));
+          return;
+        }
+        resolve(content);
+      },
       fail: () => reject(new Error("读取数据包失败。")),
     });
   });
+}
+
+function calculateTextByteLength(text) {
+  const value = String(text || "");
+  if (typeof TextEncoder !== "undefined") {
+    return new TextEncoder().encode(value).length;
+  }
+  return encodeURIComponent(value).replace(/%[0-9A-F]{2}/g, "x").length;
 }
 
 function rememberLocalDataPackageFile(file) {

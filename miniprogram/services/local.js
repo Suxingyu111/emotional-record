@@ -1,6 +1,8 @@
 const {
   createLocalSecret,
   createLocalSecretAsync,
+  decryptText,
+  encryptTextAsync,
   verifyPasscode,
   wrapSecretWithPasscode,
   wrapSecretWithPasscodeAsync,
@@ -15,15 +17,17 @@ const {
 const PRIVACY_ACCEPTED_KEY = "sixu_privacy_accepted";
 const SECRET_KEY = "sixu_local_secret";
 const WRAPPED_SECRET_KEY = "sixu_wrapped_secret";
-const HIDE_ADS_KEY = "sixu_hide_ads";
 const LOCK_ENABLED_KEY = "sixu_lock_enabled";
 const LOCKED_KEY = "sixu_locked";
 const LOCK_HASH_KEY = "sixu_lock_hash";
 const BIOMETRIC_ENABLED_KEY = "sixu_biometric_enabled";
+const BIOMETRIC_SECRET_KEY = "sixu_biometric_secret";
+const BIOMETRIC_SECRET_TOKEN_KEY = "sixu_biometric_secret_token";
 const CUSTOM_MOODS_KEY = "sixu_custom_moods";
 const CUSTOM_SCENES_KEY = "sixu_custom_scenes";
 let sessionSecret = "";
 let pendingPasscodeMigrationSource = "";
+let biometricSetupInProgress = false;
 
 function getPrivacyAccepted() {
   return wx.getStorageSync(PRIVACY_ACCEPTED_KEY) || null;
@@ -70,7 +74,6 @@ function getSettings() {
   const hasWrappedSecret = Boolean(wx.getStorageSync(WRAPPED_SECRET_KEY));
   const hasLegacyHash = Boolean(wx.getStorageSync(LOCK_HASH_KEY));
   return {
-    hideAds: wx.getStorageSync(HIDE_ADS_KEY) !== false,
     lockEnabled: Boolean(wx.getStorageSync(LOCK_ENABLED_KEY)) || hasWrappedSecret,
     locked: Boolean(wx.getStorageSync(LOCKED_KEY)),
     hasPasscode: hasWrappedSecret || hasLegacyHash,
@@ -80,13 +83,15 @@ function getSettings() {
 
 function updateSetting(key, value) {
   const map = {
-    hideAds: HIDE_ADS_KEY,
     lockEnabled: LOCK_ENABLED_KEY,
     locked: LOCKED_KEY,
     biometricEnabled: BIOMETRIC_ENABLED_KEY,
   };
   if (map[key]) {
     if (key === "lockEnabled" && value === false && wx.getStorageSync(WRAPPED_SECRET_KEY)) return;
+    if (key === "biometricEnabled" && value === false) {
+      clearBiometricUnlockMaterial();
+    }
     wx.setStorageSync(map[key], value);
   }
 }
@@ -98,6 +103,9 @@ async function setLockPasscode(passcode) {
   wx.removeStorageSync(LOCK_HASH_KEY);
   wx.removeStorageSync(SECRET_KEY);
   sessionSecret = secret;
+  if (wx.getStorageSync(BIOMETRIC_ENABLED_KEY)) {
+    await persistBiometricUnlockMaterial(secret);
+  }
   wx.setStorageSync(LOCK_ENABLED_KEY, true);
   wx.setStorageSync(LOCKED_KEY, false);
 }
@@ -107,11 +115,12 @@ function verifyLockPasscode(passcode) {
 }
 
 function lockIfEnabled() {
+  if (biometricSetupInProgress) return;
   if ((wx.getStorageSync(LOCK_ENABLED_KEY) || wx.getStorageSync(WRAPPED_SECRET_KEY)) && getSettings().hasPasscode) {
     if (!wx.getStorageSync(BIOMETRIC_ENABLED_KEY)) {
       sessionSecret = "";
     }
-    // 快捷解锁只保留当前小程序进程内的会话密钥；冷启动时仍需口令恢复。
+    // 指纹快捷解锁会在系统验证通过后恢复会话密钥；关闭时才清空当前进程密钥。
     wx.setStorageSync(LOCKED_KEY, true);
   }
 }
@@ -119,6 +128,7 @@ function lockIfEnabled() {
 function unlockWithPasscode(passcode) {
   if (!unlockSecretWithPasscode(passcode)) return false;
   wx.setStorageSync(LOCKED_KEY, false);
+  refreshBiometricUnlockMaterialIfNeeded();
   schedulePasscodeMaterialMigration(passcode);
   return true;
 }
@@ -150,26 +160,96 @@ function checkBiometricEnrolled(mode) {
 
 async function getUsableBiometricModes() {
   const modes = await getSupportedBiometricModes();
-  const preferred = ["facial", "fingerPrint"].filter((mode) => modes.indexOf(mode) >= 0);
+  const preferred = ["fingerPrint"].filter((mode) => modes.indexOf(mode) >= 0);
   const checks = await Promise.all(preferred.map((mode) => checkBiometricEnrolled(mode)));
   return preferred.filter((mode, index) => checks[index]);
 }
 
 async function authenticateWithBiometric() {
   const modes = await getUsableBiometricModes();
-  if (!modes.length || !wx.startSoterAuthentication || cannotUnlockWithBiometric()) return false;
+  if (!modes.length || !wx.startSoterAuthentication) return false;
   return new Promise((resolve) => {
     wx.startSoterAuthentication({
       requestAuthModes: modes,
       challenge: `sixu-unlock-${Date.now()}`,
       authContent: "验证后打开私叙心情本",
-      success: () => {
+      success: (res) => {
+        if (!isSuccessfulSoterResult(res)) {
+          resolve(false);
+          return;
+        }
+        if (!restoreSecretAfterBiometric()) {
+          resolve(false);
+          return;
+        }
         wx.setStorageSync(LOCKED_KEY, false);
         resolve(true);
       },
       fail: () => resolve(false),
     });
   });
+}
+
+function canResetPasscodeWithCurrentSecret() {
+  return Boolean(sessionSecret);
+}
+
+async function verifyBiometricForEnable(usableModes) {
+  const modes = Array.isArray(usableModes) ? usableModes : await getUsableBiometricModes();
+  if (!modes.length || !wx.startSoterAuthentication || cannotUnlockWithBiometric()) return false;
+  biometricSetupInProgress = true;
+  return new Promise((resolve) => {
+    const finish = (passed) => {
+      biometricSetupInProgress = false;
+      resolve(Boolean(passed));
+    };
+    wx.startSoterAuthentication({
+      requestAuthModes: modes,
+      challenge: `sixu-enable-biometric-${Date.now()}`,
+      authContent: "验证后开启指纹快捷解锁",
+      success: (res) => {
+        if (!isSuccessfulSoterResult(res)) {
+          finish(false);
+          return;
+        }
+        if (!sessionSecret && !restoreSecretAfterBiometric()) {
+          finish(false);
+          return;
+        }
+        persistBiometricUnlockMaterial(sessionSecret).then(finish).catch(() => finish(false));
+      },
+      fail: () => finish(false),
+    });
+  });
+}
+
+async function verifyBiometricForPasscodeReset() {
+  const modes = await getUsableBiometricModes();
+  if (!modes.length || !wx.startSoterAuthentication) return false;
+  return new Promise((resolve) => {
+    wx.startSoterAuthentication({
+      requestAuthModes: modes,
+      challenge: `sixu-reset-passcode-${Date.now()}`,
+      authContent: "验证后重设隐私锁口令",
+      success: (res) => resolve(isSuccessfulSoterResult(res) && restoreSecretAfterBiometric()),
+      fail: () => resolve(false),
+    });
+  });
+}
+
+async function resetLockPasscodeWithCurrentSecret(passcode) {
+  validateStrongPasscode(passcode);
+  if (!sessionSecret) {
+    throw new Error("当前会话无法恢复正文密钥。");
+  }
+  wx.setStorageSync(WRAPPED_SECRET_KEY, await wrapSecretWithPasscodeAsync(sessionSecret, passcode));
+  wx.removeStorageSync(LOCK_HASH_KEY);
+  wx.removeStorageSync(SECRET_KEY);
+  if (wx.getStorageSync(BIOMETRIC_ENABLED_KEY)) {
+    await persistBiometricUnlockMaterial(sessionSecret);
+  }
+  wx.setStorageSync(LOCK_ENABLED_KEY, true);
+  wx.setStorageSync(LOCKED_KEY, false);
 }
 
 function promptPasscodeUnlock(page, resolve) {
@@ -244,6 +324,23 @@ function requestUnlock(page) {
   });
 }
 
+function requestBiometricUnlock(page) {
+  if (page && page.setData) page.setData({ locked: true });
+  if (!getSettings().biometricEnabled) {
+    wx.showToast({ title: "还没有开启指纹快捷解锁", icon: "none" });
+    return Promise.resolve(false);
+  }
+  return authenticateWithBiometric().then((passed) => {
+    if (passed) {
+      if (page && page.setData) page.setData({ locked: false });
+      wx.showToast({ title: "已解锁", icon: "success" });
+      return true;
+    }
+    wx.showToast({ title: "指纹不可用，请用口令解锁", icon: "none" });
+    return false;
+  });
+}
+
 function getCustomMoods() {
   return wx.getStorageSync(CUSTOM_MOODS_KEY) || [];
 }
@@ -299,11 +396,13 @@ function clearLocalPrivateData() {
     PRIVACY_ACCEPTED_KEY,
     SECRET_KEY,
     WRAPPED_SECRET_KEY,
-    HIDE_ADS_KEY,
+    "sixu_hide_ads",
     LOCK_ENABLED_KEY,
     LOCKED_KEY,
     LOCK_HASH_KEY,
     BIOMETRIC_ENABLED_KEY,
+    BIOMETRIC_SECRET_KEY,
+    BIOMETRIC_SECRET_TOKEN_KEY,
     CUSTOM_MOODS_KEY,
     CUSTOM_SCENES_KEY,
   ].forEach((key) => wx.removeStorageSync(key));
@@ -332,7 +431,6 @@ function restoreLocalExportState(localState) {
       acceptedAt: Number(source.privacyAccepted.acceptedAt) || Date.now(),
     });
   }
-  wx.setStorageSync(HIDE_ADS_KEY, settings.hideAds !== false);
   if (source.wrappedSecret) {
     wx.setStorageSync(WRAPPED_SECRET_KEY, String(source.wrappedSecret));
     wx.setStorageSync(LOCK_ENABLED_KEY, true);
@@ -342,6 +440,7 @@ function restoreLocalExportState(localState) {
     wx.setStorageSync(LOCKED_KEY, false);
   }
   wx.setStorageSync(BIOMETRIC_ENABLED_KEY, false);
+  clearBiometricUnlockMaterial();
   wx.setStorageSync(CUSTOM_MOODS_KEY, sanitizeRestoredList(source.customMoods));
   wx.setStorageSync(CUSTOM_SCENES_KEY, sanitizeRestoredList(source.customScenes));
   sessionSecret = "";
@@ -458,7 +557,55 @@ function savePlainSecret(secret) {
 }
 
 function cannotUnlockWithBiometric() {
-  return Boolean(wx.getStorageSync(WRAPPED_SECRET_KEY) && !sessionSecret);
+  return Boolean(wx.getStorageSync(WRAPPED_SECRET_KEY) && !sessionSecret && !hasBiometricUnlockMaterial());
+}
+
+function refreshBiometricUnlockMaterialIfNeeded() {
+  if (!wx.getStorageSync(BIOMETRIC_ENABLED_KEY) || !sessionSecret) return;
+  runDeferred(() => persistBiometricUnlockMaterial(sessionSecret));
+}
+
+async function persistBiometricUnlockMaterial(secret) {
+  if (!isValidLocalSecret(secret)) return false;
+  try {
+    const token = await createLocalSecretAsync();
+    const encryptedSecret = await encryptTextAsync(secret, token);
+    wx.setStorageSync(BIOMETRIC_SECRET_TOKEN_KEY, token);
+    wx.setStorageSync(BIOMETRIC_SECRET_KEY, encryptedSecret);
+    return true;
+  } catch (error) {
+    clearBiometricUnlockMaterial();
+    return false;
+  }
+}
+
+function hasBiometricUnlockMaterial() {
+  return Boolean(wx.getStorageSync(BIOMETRIC_SECRET_KEY) && wx.getStorageSync(BIOMETRIC_SECRET_TOKEN_KEY));
+}
+
+function restoreSecretAfterBiometric() {
+  if (sessionSecret) return true;
+  const encryptedSecret = wx.getStorageSync(BIOMETRIC_SECRET_KEY);
+  const token = wx.getStorageSync(BIOMETRIC_SECRET_TOKEN_KEY);
+  if (!encryptedSecret || !token) return false;
+  try {
+    const secret = decryptText(encryptedSecret, token);
+    if (!isValidLocalSecret(secret)) return false;
+    sessionSecret = secret;
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function clearBiometricUnlockMaterial() {
+  wx.removeStorageSync(BIOMETRIC_SECRET_KEY);
+  wx.removeStorageSync(BIOMETRIC_SECRET_TOKEN_KEY);
+}
+
+function isSuccessfulSoterResult(res) {
+  if (!res || typeof res.errCode === "undefined") return true;
+  return Number(res.errCode) === 0;
 }
 
 function validateStrongPasscode(passcode) {
@@ -489,8 +636,13 @@ module.exports = {
   getSupportedBiometricModes,
   getUsableBiometricModes,
   authenticateWithBiometric,
+  verifyBiometricForEnable,
+  verifyBiometricForPasscodeReset,
+  canResetPasscodeWithCurrentSecret,
+  resetLockPasscodeWithCurrentSecret,
   promptUnlock,
   requestUnlock,
+  requestBiometricUnlock,
   getCustomMoods,
   getCustomScenes,
   addCustomMood,

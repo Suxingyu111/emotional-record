@@ -3,14 +3,75 @@ const { getOrCreateSecret, getOrCreateSecretAsync } = require("./local");
 const { formatDate } = require("../utils/date");
 
 const ENTRIES_KEY = "sixu_entries";
+const ENTRY_STORAGE_PREFIX = "sixu_entry_";
+const ENTRY_MANIFEST_VERSION = 2;
+
+function getEntryStorageKey(id) {
+  return `${ENTRY_STORAGE_PREFIX}${id}`;
+}
+
+function normalizeStoredEntry(entry) {
+  if (!entry || typeof entry._id !== "string") return null;
+  if (typeof entry.encryptedPayload === "string") {
+    return {
+      _id: entry._id,
+      encryptedPayload: entry.encryptedPayload,
+    };
+  }
+  return { ...entry };
+}
+
+function readEntryManifest() {
+  const manifest = wx.getStorageSync(ENTRIES_KEY);
+  if (!manifest || Array.isArray(manifest) || typeof manifest !== "object") return null;
+  if (manifest.version !== ENTRY_MANIFEST_VERSION || !Array.isArray(manifest.ids)) return null;
+  return {
+    version: ENTRY_MANIFEST_VERSION,
+    ids: manifest.ids.filter((id) => typeof id === "string" && id),
+  };
+}
 
 function readStoredEntries() {
-  const entries = wx.getStorageSync(ENTRIES_KEY);
-  return Array.isArray(entries) ? entries : [];
+  const storedValue = wx.getStorageSync(ENTRIES_KEY);
+  if (Array.isArray(storedValue)) {
+    const entries = storedValue.map(normalizeStoredEntry).filter(Boolean);
+    writeStoredEntries(entries);
+    return entries;
+  }
+
+  const manifest = readEntryManifest();
+  if (!manifest) return [];
+  return manifest.ids
+    .map((id) => normalizeStoredEntry(wx.getStorageSync(getEntryStorageKey(id))))
+    .filter(Boolean);
 }
 
 function writeStoredEntries(entries) {
-  wx.setStorageSync(ENTRIES_KEY, entries);
+  const previousManifest = readEntryManifest();
+  const previousIds = previousManifest ? previousManifest.ids : [];
+  const normalizedEntries = (Array.isArray(entries) ? entries : []).map(normalizeStoredEntry).filter(Boolean);
+  const nextIds = [];
+  const seen = {};
+
+  try {
+    normalizedEntries.forEach((entry) => {
+      if (seen[entry._id]) return;
+      seen[entry._id] = true;
+      nextIds.push(entry._id);
+      wx.setStorageSync(getEntryStorageKey(entry._id), entry);
+    });
+
+    previousIds.forEach((id) => {
+      if (!seen[id]) wx.removeStorageSync(getEntryStorageKey(id));
+    });
+
+    wx.setStorageSync(ENTRIES_KEY, {
+      version: ENTRY_MANIFEST_VERSION,
+      ids: nextIds,
+    });
+  } catch (error) {
+    throw createLocalStorageWriteError(error);
+  }
 }
 
 function createEntryId() {
@@ -116,6 +177,12 @@ async function softDeleteEntry(id) {
 }
 
 function clearAllEntries() {
+  const manifest = readEntryManifest();
+  if (manifest) {
+    manifest.ids.forEach((id) => {
+      wx.removeStorageSync(getEntryStorageKey(id));
+    });
+  }
   wx.removeStorageSync(ENTRIES_KEY);
 }
 
@@ -141,4 +208,12 @@ function createIdSuffix() {
   const timestampPart = String(Date.now()).slice(-6);
   const counterPart = String(readStoredEntries().length).padStart(4, "0");
   return `${timestampPart}_${counterPart}`;
+}
+
+function createLocalStorageWriteError(error) {
+  const message = String((error && (error.errMsg || error.message)) || "");
+  if (/quota|exceed|exceeded|storage|space|空间|容量/i.test(message)) {
+    return new Error("本机存储空间不足，请先导出备份或删除旧记录后再试。");
+  }
+  return new Error("本机存储写入失败，请稍后再试。");
 }

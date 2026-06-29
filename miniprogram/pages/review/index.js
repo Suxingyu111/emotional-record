@@ -1,7 +1,8 @@
 const { listEntries } = require("../../services/entries");
-const { promptUnlock, requestUnlock, unlockWithPasscode } = require("../../services/local");
+const { promptUnlock, requestUnlock, requestBiometricUnlock, unlockWithPasscode } = require("../../services/local");
 const { syncTabBar } = require("../../utils/tabBar");
 const { hiddenModal, showPageModal, hidePageModal, updatePageModalInput, showUnlockModal, resolveUnlockModal } = require("../../utils/sixuModal");
+const { showForgotPasscode, handlePasscodeRecoveryConfirm } = require("../../utils/passcodeRecovery");
 const { aggregateEntries } = require("../../utils/stats");
 const { getMoodByKey, getSceneByKey } = require("../../utils/domain");
 const { createDistributionRows, createDonutState, createTrendInsight, createTrendPoints, createTrendSegments } = require("../../utils/reviewCharts");
@@ -121,6 +122,14 @@ Page({
     requestUnlock(this);
   },
 
+  unlockWithFingerprint() {
+    return requestBiometricUnlock(this);
+  },
+
+  forgotPasscode() {
+    showForgotPasscode(this);
+  },
+
   openUnlockModal() {
     return showUnlockModal(this);
   },
@@ -136,8 +145,9 @@ Page({
     hidePageModal(this);
   },
 
-  onModalConfirm() {
+  async onModalConfirm() {
     const action = this.data.modalAction;
+    if (await handlePasscodeRecoveryConfirm(this, action)) return;
     if (action === "unlock") {
       if (unlockWithPasscode(this.data.modalInput)) {
         this.setData({ locked: false });
@@ -150,7 +160,7 @@ Page({
       showPageModal(this, "unlockFailed", {
         variant: "danger",
         title: "口令不正确",
-        copy: "再试一次，或使用系统面容/指纹快捷解锁。",
+        copy: "再试一次，或使用系统指纹快捷解锁。",
         cancelText: "取消",
         confirmText: "重新输入",
       });

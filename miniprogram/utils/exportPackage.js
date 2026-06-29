@@ -86,7 +86,6 @@ function createLocalDataPackageFileName(date) {
 function sanitizeSettings(settings) {
   const source = settings || {};
   return {
-    hideAds: Boolean(source.hideAds),
     lockEnabled: Boolean(source.lockEnabled),
     biometricEnabled: Boolean(source.biometricEnabled),
     hasPasscode: Boolean(source.hasPasscode),

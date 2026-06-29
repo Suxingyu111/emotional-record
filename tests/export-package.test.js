@@ -21,7 +21,6 @@ test("builds a local encrypted data package without plaintext diary content", ()
     localState: {
       privacyAccepted: { version: "2026-06-27", acceptedAt: 1 },
       settings: {
-        hideAds: true,
         lockEnabled: true,
         locked: true,
         biometricEnabled: true,
@@ -58,7 +57,7 @@ test("parses a restorable local data package", () => {
     schemaVersion: 1,
     exportedAt: "2026-06-28T00:00:00.000Z",
     privacyAccepted: { version: "2026-06-27", acceptedAt: 1 },
-    settings: { hideAds: true, lockEnabled: true, biometricEnabled: true, hasPasscode: true },
+    settings: { lockEnabled: true, biometricEnabled: true, hasPasscode: true },
     customMoods: [{ key: "custom_mood_1", label: "安稳", score: 0, color: "#D9CFC7" }],
     customScenes: [{ key: "custom_scene_1", label: "通勤路上" }],
     wrappedSecret: "v1:salt:10000:cipher",

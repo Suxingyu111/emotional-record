@@ -45,7 +45,7 @@
   },
   "appid": "touristappid",
   "projectname": "sixu-private-emotion-journal",
-  "libVersion": "2.20.1",
+  "libVersion": "2.32.3",
   "condition": {
     "search": {
       "list": []
