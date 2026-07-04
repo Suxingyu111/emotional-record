@@ -7,6 +7,8 @@ const { showForgotPasscode, handlePasscodeRecoveryConfirm } = require("../../uti
 const { calculateStreakDays } = require("../../utils/stats");
 const { formatDate } = require("../../utils/date");
 
+const LOCAL_DATA_PACKAGE_FILES_KEY = "sixu_local_data_package_files";
+
 Page({
   data: {
     totalEntries: 0,
@@ -19,6 +21,7 @@ Page({
     displayMoodTags: [],
     displaySceneTags: [],
     settings: {},
+    backupStateText: "建议备份",
     locked: false,
     modal: hiddenModal(),
     modalAction: "",
@@ -47,6 +50,7 @@ Page({
         displayMoodTags: createDisplayMoodTags(customMoods),
         displaySceneTags: createDisplaySceneTags(customScenes),
         settings: getSettings(),
+        backupStateText: getProfileBackupState().text,
       });
     } catch (error) {
       this.setData({
@@ -58,6 +62,7 @@ Page({
         displayMoodTags: createDisplayMoodTags(getCustomMoods()),
         displaySceneTags: createDisplaySceneTags(getCustomScenes()),
         settings: getSettings(),
+        backupStateText: getProfileBackupState().text,
       });
     }
   },
@@ -248,4 +253,30 @@ function createDisplaySceneTags(customScenes) {
     ...item,
     toneClass: `tone-${index % 5}`,
   }));
+}
+
+function getProfileBackupState() {
+  const files = normalizeBackupFiles(wx.getStorageSync(LOCAL_DATA_PACKAGE_FILES_KEY));
+  if (!files.length) {
+    return { text: "建议备份" };
+  }
+  const latest = files[0];
+  return {
+    text: `最近备份：${formatBackupDate(latest.exportedAt || latest.createdAt)}`,
+  };
+}
+
+function normalizeBackupFiles(value) {
+  return (Array.isArray(value) ? value : [])
+    .filter((item) => item && item.fileName)
+    .slice()
+    .sort((left, right) => Number(right.exportedAt || right.createdAt || 0) - Number(left.exportedAt || left.createdAt || 0));
+}
+
+function formatBackupDate(value) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "刚刚";
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  return `${month}月${day}日`;
 }

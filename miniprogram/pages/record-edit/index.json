@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "sixu-modal": "../../components/sixu-modal/index"
+  }
+}

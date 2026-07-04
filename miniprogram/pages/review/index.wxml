@@ -55,24 +55,24 @@
   <view class="soft-panel chart-panel">
     <view class="chart-heading">
       <view>
-        <view class="section-title">情绪起伏趋势（0-10 分）</view>
+        <view class="section-title">情绪起伏趋势（{{trendAxis.lowLabel}}-{{trendAxis.highLabel}} 分）</view>
       </view>
       <view class="chart-caption">高分更轻</view>
     </view>
     <view wx:if="{{trendPoints.length === 0}}" class="empty-state">还没有趋势</view>
     <scroll-view wx:else class="trend-scroll" scroll-x enhanced show-scrollbar="{{false}}">
-      <view class="trend-chart" style="width: {{trendPoints.length <= 7 ? 100 : trendPoints.length * 15}}%;">
-        <view class="trend-axis-label axis-high">10</view>
-        <view class="trend-axis-label axis-mid">5</view>
-        <view class="trend-axis-label axis-low">0</view>
-        <view class="trend-line high"></view>
-        <view class="trend-line mid"></view>
-        <view class="trend-line low"></view>
+      <view class="trend-chart" style="width: {{trendChartWidthRpx}}rpx;">
+        <view class="trend-axis-label axis-high" style="bottom: {{trendAxis.highY}}rpx;">{{trendAxis.highLabel}}</view>
+        <view class="trend-axis-label axis-mid" style="bottom: {{trendAxis.midY}}rpx;">{{trendAxis.midLabel}}</view>
+        <view class="trend-axis-label axis-low" style="bottom: {{trendAxis.lowY}}rpx;">{{trendAxis.lowLabel}}</view>
+        <view class="trend-line high" style="bottom: {{trendAxis.highY}}rpx;"></view>
+        <view class="trend-line mid" style="bottom: {{trendAxis.midY}}rpx;"></view>
+        <view class="trend-line low" style="bottom: {{trendAxis.lowY}}rpx;"></view>
         <view class="trend-segment-layer">
-          <view wx:for="{{trendSegments}}" wx:key="key" class="trend-segment" style="left: {{item.left}}%; bottom: {{item.bottom}}%; width: {{item.width}}%; transform: rotate({{item.angle}}deg);"></view>
+          <view wx:for="{{trendSegments}}" wx:key="key" class="trend-segment" style="left: {{item.left}}rpx; bottom: {{item.bottom}}rpx; width: {{item.width}}rpx; transform: rotate({{item.angle}}deg);"></view>
         </view>
-        <view wx:for="{{trendPoints}}" wx:key="date" class="trend-point-wrap">
-          <view class="trend-point {{item.tone}} {{item.featured ? 'is-featured' : ''}}" style="bottom: {{item.bottom}}%;">
+        <view wx:for="{{trendPoints}}" wx:key="date" class="trend-point-wrap-inner" style="left: {{item.x}}rpx; bottom: {{item.y}}rpx;">
+          <view class="trend-point {{item.tone}} {{item.featured ? 'is-featured' : ''}}">
             <view wx:if="{{item.featured}}" class="trend-score">{{item.scoreText}}</view>
           </view>
           <view wx:if="{{item.axisLabel}}" class="trend-label">{{item.axisLabel}}</view>
@@ -120,6 +120,38 @@
       <view class="bar-value">{{item.percentText}}</view>
     </view>
   </view>
+  </view>
+
+  <view class="soft-panel chart-panel combo-panel">
+    <view class="chart-heading">
+      <view class="section-title">常出现的组合</view>
+      <view class="chart-caption">本机观察</view>
+    </view>
+    <view wx:if="{{comboInsights.length === 0}}" class="empty-state">还没有组合</view>
+    <view wx:else class="combo-list">
+      <view wx:for="{{comboInsights}}" wx:key="key" class="combo-row">
+        <view class="combo-main">{{item.moodLabel}} + {{item.sceneLabel}}</view>
+        <view class="combo-count">{{item.count}} 次</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="soft-panel chart-panel year-pixel-panel">
+    <view class="chart-heading">
+      <view>
+        <view class="section-title">{{currentYear}} 年情绪色块</view>
+      </view>
+      <view class="chart-caption">只显示颜色</view>
+    </view>
+    <view class="year-pixel-grid">
+      <view
+        wx:for="{{yearPixels}}"
+        wx:key="date"
+        class="year-pixel {{item.hasEntry ? 'has-entry' : ''}}"
+        style="background: {{item.hasEntry ? item.moodColor : 'rgba(185,168,154,0.16)'}};"
+        aria-label="{{item.date}} {{item.moodLabel}} {{item.recordCount}} 条"
+      ></view>
+    </view>
   </view>
   </block>
   <sixu-modal modal="{{modal}}" bindcancel="onModalCancel" bindconfirm="onModalConfirm" bindinputchange="onModalInput" />

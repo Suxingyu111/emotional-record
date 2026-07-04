@@ -173,6 +173,100 @@
   background: #8a8a8a;
 }
 
+.backup-status-card {
+  border-color: rgba(111, 177, 132, 0.3);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(111, 177, 132, 0.12), transparent 42%),
+    linear-gradient(135deg, rgba(255, 252, 247, 0.98), rgba(245, 251, 243, 0.92));
+  box-shadow:
+    0 14rpx 30rpx rgba(111, 177, 132, 0.075),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.82);
+}
+
+.backup-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.backup-state-pill {
+  flex: 0 0 auto;
+  min-width: 112rpx;
+  height: 44rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: rgba(111, 177, 132, 0.14);
+  color: #477458;
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 44rpx;
+  text-align: center;
+}
+
+.backup-summary {
+  margin-top: 22rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1rpx solid rgba(111, 177, 132, 0.12);
+}
+
+.backup-summary-main {
+  color: #2f2925;
+  font-size: 27rpx;
+  font-weight: 800;
+}
+
+.backup-summary-sub {
+  margin-top: 8rpx;
+  color: #75685f;
+  font-size: 23rpx;
+}
+
+.backup-file-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-top: 18rpx;
+  color: #75685f;
+  font-size: 23rpx;
+}
+
+.backup-file-line text:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-action-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18rpx;
+  margin-top: 24rpx;
+  align-items: stretch;
+}
+
+.backup-action-button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 84rpx;
+  line-height: 84rpx;
+  padding: 0;
+  font-size: 27rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.backup-action-grid .secondary-button {
+  border-color: rgba(111, 177, 132, 0.32);
+  background: rgba(255, 255, 255, 0.8);
+}
+
 .setting-panel {
   padding: 0 28rpx;
 }
@@ -200,6 +294,12 @@
   grid-template-columns: 54rpx minmax(0, 1fr) 34rpx;
   align-items: center;
   gap: 22rpx;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+.data-action-row:active {
+  transform: translateX(4rpx);
+  opacity: 0.86;
 }
 
 .data-action-row + .data-action-row {

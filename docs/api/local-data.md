@@ -146,6 +146,55 @@ EntryViewModel
 - 加密模块缺失时会抛出“加密模块加载失败”。
 - 如果尚未设置本地口令且没有旧版本地密钥，会自动创建 `sixu_local_secret` 并继续保存；用户之后开启隐私锁时，该密钥会被口令包裹迁移为 `sixu_wrapped_secret`。
 
+## updateEntry
+
+用途：编辑一条已有的本机情绪记录。
+
+权限要求：无需登录；如果已开启隐私锁且当前处于锁定状态，必须先完成本机口令或指纹快捷解锁。
+
+调用：
+
+```js
+const entry = await updateEntry("entry_1719560000000_abcd", {
+  mood: {
+    key: "calm",
+    label: "平静",
+    score: 1,
+    color: "#A9D7F5"
+  },
+  sceneKeys: ["daily", "work"],
+  text: "重新整理后的记录"
+});
+```
+
+请求参数：
+
+| 字段 | 类型 | 必填 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `id` | `string` | 是 | 无 | 要编辑的记录 `_id` |
+| `patch.mood` | `object` | 否 | 原记录情绪 | 新情绪对象，需包含 `key`、`label`、`score` 和 `color` |
+| `patch.sceneKeys` | `string[]` | 否 | 原记录场景 | 新场景 key 列表 |
+| `patch.text` | `string` | 否 | 原记录正文 | 新正文；页面层继续复用 1000 字符上限、本地归一化和高危表达提示 |
+
+成功返回：
+
+```ts
+EntryViewModel
+```
+
+特殊行为：
+
+- 只允许修改情绪、场景和正文，不修改 `date`、`clientCreatedAt`、`createdAt` 和记录 `_id`。
+- 保存时会重新加密正文和整条 `encryptedPayload`，并刷新 `updatedAt`。
+- 本地缓存顶层仍只写入 `{ _id, encryptedPayload }`，不会新增明文 `plainText`、`date`、`moodLabel` 或 `sceneKeys` 字段。
+- 编辑页 `pages/record-edit/index` 从日历记录行进入，所有读取、保存和校验都在小程序本机完成。
+
+错误行为：
+
+- 找不到记录时抛出“没有找到这条记录。”。
+- 锁定状态下读取旧记录或保存更新会按隐私锁规则失败，页面会提示先解锁。
+- 本机缓存容量不足或写入失败时，错误提示与 `addEntry` 一致。
+
 ## addCustomMood
 
 用途：新增本机自定义常用情绪标签。
@@ -327,7 +376,7 @@ number
 
 - 只接受 `{ _id, encryptedPayload }` 结构，忽略其他字段。
 - 调用方必须先完成数据包解析和二次确认；隐私页导入流程会先解析完整数据包，通过后再覆盖当前本机数据。
-- 隐私页读取本机 `.suxx` 文本时限制为 2MB 以内，超过后提示用户保留有效的小体积本机备份，避免异常文件导致解析卡顿。
+- 隐私页读取用户选择的 `.suxx` 文本时限制为 2MB 以内，超过后提示用户保留有效的小体积备份，避免异常文件导致解析卡顿。
 - 该函数只恢复记录内容，并写入 `sixu_entries` 索引和 `sixu_entry_{id}` 分片；本地隐私状态、口令包裹密钥和自定义标签由 `restoreLocalExportState` 恢复。
 
 ## getLocalExportState
@@ -396,6 +445,43 @@ interface LocalDataPackageRestoreState {
 - `biometricEnabled` 和 `sixu_biometric_secret` / `sixu_biometric_secret_token` 不跨设备恢复，导入后固定关闭；新手机需要重新通过系统指纹设置。
 - 不恢复旧版 `sixu_local_secret` 明文密钥；缺少 `wrappedSecret` 且包含记录的数据包会被解析流程拒绝。
 
+## 隐私页备份中心与导入预览
+
+用途：把 `.suxx` 本地加密数据包从单个按钮能力升级为可理解、可检查的本机备份中心。
+
+页面入口：
+
+- `pages/privacy/index`
+- 导出入口：`runExportDataPackage()`
+- 导入入口：`importDataPackage()` -> `runImportDataPackage()`
+
+页面状态：
+
+```ts
+interface LocalBackupCenterState {
+  recentBackup: null | {
+    fileName: string;
+    createdAt: number;
+    path: string;
+  };
+  backupAdviceText: string;
+  localBackupFileCount: number;
+  pendingImportSummary: null | {
+    fileName: string;
+    entryCount: number;
+    exportedAtText: string;
+  };
+}
+```
+
+特殊行为：
+
+- 备份中心只读取本机已登记的 `.suxx` 文件清单，不扫描用户聊天、网盘或系统目录。
+- 导出成功后会刷新最近备份、备份数量和备份建议；页面仍会调起微信文件转存入口，由用户主动保存到自己的聊天或设备。
+- 导入 `.suxx` 后会先解析数据包并生成预览摘要，确认弹窗展示文件名、记录数和导出时间；用户确认后才覆盖当前本机数据。
+- 导入恢复仍只处理当前小程序本机缓存；不会上传云端，也不会和微信账号绑定同步。
+- 导入完成后指纹快捷解锁固定关闭，需要用户在当前设备重新开启。
+
 ## softDeleteEntry
 
 用途：删除一条本机记录。
@@ -441,11 +527,12 @@ clearLocalPrivateData();
 
 ## 前端页面使用关系
 
-- `pages/record/index`：调用 `addEntry` 保存记录；也可调用 `addCustomScene` 在记录页快捷新增自定义场景。
-- `pages/calendar/index`：调用 `listEntries` 展示日历和记录，支持月份切换，调用 `softDeleteEntry` 删除单条记录。
-- `pages/review/index`：调用 `listEntries` 后在本地聚合周/月/季度统计。
-- `pages/profile/index`：调用 `listEntries` 计算总记录数、活跃天数和连续记录天数。
-- `pages/privacy/index`：受本地隐私锁保护；调用 `exportEncryptedEntries` 和 `getLocalExportState` 生成 `.suxx` 本地加密数据包，写入 `wx.env.USER_DATA_PATH` 并登记本机备份清单；导入时直接读取最近一次本机备份，先限制 2MB 文本体积，再使用 `restoreEncryptedEntries` 和 `restoreLocalExportState` 覆盖恢复到当前设备；调用 `listAllEntries` 生成保存到系统相册的明文长图；调用 `clearAllEntries` 销毁本机记录。保存相册时会区分微信隐私授权失败和相册权限失败，分别给出确认隐私指引或打开设置的提示。
+- `pages/record/index`：调用 `addEntry` 保存记录；也可调用 `addCustomScene` 在记录页快捷新增自定义场景；会调用 `listEntries({ limit: 30 })` 从最近本机记录实时计算最多 4 个“最近常用”场景，不新增缓存键，不上传正文；保存成功后只提供“再记一条”和“查看今天”两个本机内动作。
+- `pages/calendar/index`：调用 `listEntries` 展示日历和记录，支持月份切换、按全部/有文字/情绪/场景筛选，调用 `softDeleteEntry` 删除单条记录，并可跳转到 `pages/record-edit/index` 编辑记录。
+- `pages/record-edit/index`：调用 `listEntries` 读取目标记录，调用 `updateEntry` 重写情绪、场景和正文。
+- `pages/review/index`：调用 `listEntries` 后在本地聚合周/月/季度统计，并通过 `createCombinationInsights` 和 `createYearPixelGrid` 生成“情绪 + 场景”组合观察与年度情绪色块；这些统计结构不包含日记明文。
+- `pages/profile/index`：调用 `listEntries` 计算总记录数、活跃天数和连续记录天数；读取 `sixu_local_data_package_files` 展示最近备份提示，只作为隐私入口状态，不扫描系统目录或聊天文件。
+- `pages/privacy/index`：受本地隐私锁保护；调用 `exportEncryptedEntries` 和 `getLocalExportState` 生成 `.suxx` 本地加密数据包，写入 `wx.env.USER_DATA_PATH` 并登记本机备份清单，然后调用微信文件转存入口，引导用户保存到文件传输助手或自己的聊天，勿发送给他人；备份中心会基于 `exportEncryptedEntries().length` 展示本机记录数；导入时从聊天文件中选择 `.suxx`，先限制 2MB 文本体积，再展示导入预览摘要，用户确认后使用 `restoreEncryptedEntries` 和 `restoreLocalExportState` 覆盖恢复到当前设备；调用 `listAllEntries` 生成保存到系统相册的明文长图；调用 `clearAllEntries` 销毁本机记录。保存相册时会区分微信隐私授权失败和相册权限失败，分别给出确认隐私指引或打开设置的提示。
 
 ## 不再使用的云端能力
 

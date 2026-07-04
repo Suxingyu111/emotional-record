@@ -127,6 +127,71 @@ function calculateStreakDays(entries, todayString) {
   return streak;
 }
 
+function createCombinationInsights(entries, options) {
+  const maxRows = Number(options && options.maxRows) || 3;
+  const combinations = {};
+  const labels = {};
+
+  normalizeEntries(entries).forEach((entry) => {
+    const mood = getMoodByKey(entry.moodKey);
+    const moodLabel = entry.moodLabel || mood && mood.label || entry.moodKey;
+    (entry.sceneKeys || []).forEach((sceneKey) => {
+      const scene = getSceneByKey(sceneKey);
+      const sceneLabel = scene ? scene.label : sceneKey;
+      const key = `${entry.moodKey}::${sceneKey}`;
+      combinations[key] = (combinations[key] || 0) + 1;
+      labels[key] = {
+        moodKey: entry.moodKey,
+        moodLabel,
+        sceneKey,
+        sceneLabel,
+      };
+    });
+  });
+
+  return Object.keys(combinations)
+    .sort((left, right) => combinations[right] - combinations[left] || left.localeCompare(right))
+    .slice(0, maxRows)
+    .map((key) => ({
+      ...labels[key],
+      key,
+      count: combinations[key],
+      summary: `${labels[key].moodLabel} + ${labels[key].sceneLabel} 出现 ${combinations[key]} 次`,
+    }));
+}
+
+function createYearPixelGrid(entries, year) {
+  const targetYear = Number(year) || new Date().getFullYear();
+  const entriesByDate = {};
+  toSortedEntries(entries)
+    .filter((entry) => String(entry.date || "").startsWith(`${targetYear}-`))
+    .forEach((entry) => {
+      if (!entriesByDate[entry.date]) entriesByDate[entry.date] = [];
+      entriesByDate[entry.date].push(entry);
+    });
+
+  const start = new Date(targetYear, 0, 1);
+  const end = new Date(targetYear + 1, 0, 1);
+  const pixels = [];
+  for (const current = new Date(start); current < end; current.setDate(current.getDate() + 1)) {
+    const date = formatDate(current);
+    const dayEntries = entriesByDate[date] || [];
+    const latest = dayEntries[dayEntries.length - 1] || null;
+    pixels.push({
+      date,
+      month: current.getMonth() + 1,
+      day: current.getDate(),
+      hasEntry: dayEntries.length > 0,
+      recordCount: dayEntries.length,
+      moodKey: latest ? latest.moodKey : "",
+      moodLabel: latest ? latest.moodLabel || latest.moodKey : "",
+      moodColor: latest ? latest.moodColor || "#D9CFC7" : "",
+      score: latest ? Number(latest.moodScore || 0) : null,
+    });
+  }
+  return pixels;
+}
+
 function createAiPromptPayload(stats, month) {
   const safeStats = stats || aggregateEntries([]);
   return {
@@ -157,6 +222,8 @@ module.exports = {
   createRuleSummary,
   createAiPromptPayload,
   calculateStreakDays,
+  createCombinationInsights,
+  createYearPixelGrid,
   calculateVolatilityCount,
   formatDate,
 };

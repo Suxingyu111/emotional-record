@@ -127,13 +127,54 @@ if (existingLegacyFiles.length) {
 }
 
 const miniprogramRoot = path.join(root, projectConfig.miniprogramRoot || "miniprogram/");
+const maxQualityMainPackageBytes = 1.5 * 1024 * 1024;
 const maxPreviewSourceBytes = 2 * 1024 * 1024;
 const miniprogramSourceBytes = getDirectorySize(miniprogramRoot);
+if (miniprogramSourceBytes > maxQualityMainPackageBytes) {
+  console.error(
+    [
+      `Mini program source size is ${(miniprogramSourceBytes / 1024).toFixed(1)}KB, exceeding the 1536KB code quality target.`,
+      "Remove unused upload assets or move non-runtime files outside miniprogramRoot.",
+    ].join("\n")
+  );
+  process.exit(1);
+}
+
 if (miniprogramSourceBytes > maxPreviewSourceBytes) {
   console.error(
     [
       `Mini program source size is ${(miniprogramSourceBytes / 1024).toFixed(1)}KB, exceeding the 2048KB real-device debug limit.`,
       "Move design-only files, source images, and upload-only brand assets outside miniprogramRoot.",
+    ].join("\n")
+  );
+  process.exit(1);
+}
+
+const maxQualityMediaBytes = 200 * 1024;
+const mediaFiles = findFilesByExts(miniprogramRoot, [".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp3", ".wav", ".aac", ".m4a"])
+  .map((file) => ({ file, size: fs.statSync(file).size }));
+const oversizedMediaFiles = mediaFiles.filter((item) => item.size > maxQualityMediaBytes);
+const mediaTotalBytes = mediaFiles.reduce((total, item) => total + item.size, 0);
+
+if (oversizedMediaFiles.length) {
+  console.error(
+    [
+      "Mini program media files must stay within the 200KB code quality target:",
+      ...oversizedMediaFiles.map((item) => `${path.relative(root, item.file)} ${(item.size / 1024).toFixed(1)}KB`),
+    ].join("\n")
+  );
+  process.exit(1);
+}
+
+if (mediaTotalBytes > maxQualityMediaBytes) {
+  console.error(
+    [
+      `Mini program image/audio resources total ${(mediaTotalBytes / 1024).toFixed(1)}KB, exceeding the 200KB code quality target.`,
+      "Remove unused runtime media, compress assets, or move design-only files outside miniprogramRoot.",
+      ...mediaFiles
+        .sort((a, b) => b.size - a.size)
+        .slice(0, 10)
+        .map((item) => `${path.relative(root, item.file)} ${(item.size / 1024).toFixed(1)}KB`),
     ].join("\n")
   );
   process.exit(1);

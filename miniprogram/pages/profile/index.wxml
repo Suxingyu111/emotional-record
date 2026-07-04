@@ -54,6 +54,8 @@
       <view class="privacy-state">
         <text>本地隐私锁</text>
         <text>{{settings.lockEnabled ? '已开启' : '未开启'}}</text>
+        <text>最近备份</text>
+        <text>{{backupStateText}}</text>
         <text class="privacy-arrow">›</text>
       </view>
     </view>

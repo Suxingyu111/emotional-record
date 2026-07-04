@@ -103,6 +103,37 @@ test("deletes and clears local diary entries", async () => {
   assert.equal(storage.sixu_entries, undefined);
 });
 
+test("updates a local diary entry by rewriting the encrypted payload", async () => {
+  const { entries, storage } = loadEntriesService();
+  const local = require("../miniprogram/services/local");
+  await local.setLockPasscode("123456");
+  const saved = await entries.addEntry({
+    date: "2026-06-27",
+    mood: { key: "calm", label: "平静", score: 1, color: "#A9D7F5" },
+    sceneKeys: ["daily"],
+    text: "原来的正文。",
+  });
+  const storedBefore = storage[`sixu_entry_${saved._id}`].encryptedPayload;
+
+  const updated = await entries.updateEntry(saved._id, {
+    mood: { key: "happy", label: "开心", score: 3, color: "#FFD66B" },
+    sceneKeys: ["work_pressure"],
+    text: "修改后的正文。",
+  });
+
+  assert.equal(updated._id, saved._id);
+  assert.equal(updated.date, "2026-06-27");
+  assert.equal(updated.moodKey, "happy");
+  assert.deepEqual(updated.sceneKeys, ["work_pressure"]);
+  assert.equal(updated.plainText, "修改后的正文。");
+  assert.equal(updated.clientCreatedAt, saved.clientCreatedAt);
+  assert.equal(updated.createdAt, saved.createdAt);
+  assert.ok(updated.updatedAt >= saved.updatedAt);
+  assert.notEqual(storage[`sixu_entry_${saved._id}`].encryptedPayload, storedBefore);
+  assert.equal(storage[`sixu_entry_${saved._id}`].plainText, undefined);
+  assert.equal((await entries.listEntries({ limit: 10 }))[0].plainText, "修改后的正文。");
+});
+
 test("migrates legacy single-key entry arrays into sharded local storage", () => {
   const { entries, storage } = loadEntriesService();
 
@@ -238,6 +269,31 @@ test("keeps the session secret for biometric unlock after background locking", a
   assert.equal(await local.authenticateWithBiometric(), true);
   assert.equal(storage.sixu_locked, false);
   assert.equal((await entries.listEntries({ limit: 10 }))[0].plainText, "切后台后也应该能用指纹打开。");
+});
+
+test("pauses automatic locking while exporting or importing local package files", async () => {
+  const { entries, storage } = loadEntriesService();
+  const local = require("../miniprogram/services/local");
+
+  await local.setLockPasscode("123456");
+  await entries.addEntry({
+    date: "2026-06-29",
+    mood: { key: "calm", label: "平静", score: 1, color: "#A9D7F5" },
+    sceneKeys: [],
+    text: "文件导入导出期间不要被锁屏打断。",
+  });
+
+  local.pauseAutoLock();
+  local.lockIfEnabled();
+
+  assert.equal(storage.sixu_locked, false);
+  assert.equal((await entries.listEntries({ limit: 10 }))[0].plainText, "文件导入导出期间不要被锁屏打断。");
+
+  local.resumeAutoLock(0);
+  local.lockIfEnabled();
+
+  assert.equal(storage.sixu_locked, true);
+  await assert.rejects(() => entries.listEntries({ limit: 10 }), /请先使用隐私锁口令解锁/);
 });
 
 test("restores the local secret after cold-start fingerprint unlock", async () => {

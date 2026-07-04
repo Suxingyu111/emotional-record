@@ -37,8 +37,31 @@
   <view class="info-panel">
     <view class="info-line"><view class="info-dot"></view><text>不收集头像、昵称、手机号、定位。</text></view>
     <view class="info-line"><view class="info-dot"></view><text>记录只保存在这台设备，不随微信账号同步。</text></view>
-    <view class="info-line"><view class="info-dot"></view><text>数据包只保存在小程序本机文件空间。</text></view>
+    <view class="info-line"><view class="info-dot"></view><text>数据包需手动发送或保存，不自动同步。</text></view>
     <view class="info-line"><view class="info-dot"></view><text>长图会进入系统相册，销毁不会删除相册图片。</text></view>
+  </view>
+
+  <view class="soft-panel backup-status-card">
+    <view class="backup-card-head">
+      <view>
+        <view class="section-title">本地加密数据包</view>
+        <view class="muted">.suxx 不含明文正文，换机后用原口令解锁。</view>
+      </view>
+      <view class="backup-state-pill">{{recentBackup ? '最近备份' : '建议备份'}}</view>
+    </view>
+    <view class="backup-summary">
+      <view class="backup-summary-main">{{backupAdviceText}}</view>
+      <view class="backup-summary-sub">本机备份记录 {{localBackupFileCount}} 份</view>
+      <view class="backup-summary-sub">本机记录 {{localRecordCount}} 条</view>
+    </view>
+    <view wx:if="{{recentBackup}}" class="backup-file-line">
+      <text>{{recentBackup.fileName}}</text>
+      <text>{{recentBackup.recordCount}} 条</text>
+    </view>
+    <view class="backup-action-grid">
+      <button class="primary-button backup-action-button" loading="{{packageExporting}}" bindtap="exportDataPackage">导出 .suxx 备份</button>
+      <button class="secondary-button backup-action-button" bindtap="importDataPackage">从 .suxx 恢复</button>
+    </view>
   </view>
 
   <view class="soft-panel setting-panel">
@@ -63,22 +86,6 @@
   </view>
 
   <view class="soft-panel data-action-panel">
-    <view class="data-action-row" bindtap="exportDataPackage">
-      <image class="asset-icon action-icon" src="/images/sixu/icons/export.png" mode="aspectFit" />
-      <view>
-        <view class="section-title">导出本地数据包</view>
-        <view class="danger-text">保存为本机备份（.suxx）</view>
-      </view>
-      <view class="row-arrow">›</view>
-    </view>
-    <view class="data-action-row" bindtap="importDataPackage">
-      <image class="asset-icon action-icon" src="/images/sixu/icons/data.png" mode="aspectFit" />
-      <view>
-        <view class="section-title">导入本地数据包</view>
-        <view class="danger-text">从最近本机备份恢复</view>
-      </view>
-      <view class="row-arrow">›</view>
-    </view>
     <view class="data-action-row" bindtap="exportData">
       <image class="asset-icon action-icon" src="/images/sixu/icons/data.png" mode="aspectFit" />
       <view>

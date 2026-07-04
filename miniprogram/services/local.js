@@ -25,9 +25,12 @@ const BIOMETRIC_SECRET_KEY = "sixu_biometric_secret";
 const BIOMETRIC_SECRET_TOKEN_KEY = "sixu_biometric_secret_token";
 const CUSTOM_MOODS_KEY = "sixu_custom_moods";
 const CUSTOM_SCENES_KEY = "sixu_custom_scenes";
+const AUTO_LOCK_RESUME_GRACE_MS = 2000;
 let sessionSecret = "";
 let pendingPasscodeMigrationSource = "";
 let biometricSetupInProgress = false;
+let autoLockPauseCount = 0;
+let autoLockPausedUntil = 0;
 
 function getPrivacyAccepted() {
   return wx.getStorageSync(PRIVACY_ACCEPTED_KEY) || null;
@@ -115,6 +118,7 @@ function verifyLockPasscode(passcode) {
 }
 
 function lockIfEnabled() {
+  if (autoLockPauseCount > 0 || Date.now() < autoLockPausedUntil) return;
   if (biometricSetupInProgress) return;
   if ((wx.getStorageSync(LOCK_ENABLED_KEY) || wx.getStorageSync(WRAPPED_SECRET_KEY)) && getSettings().hasPasscode) {
     if (!wx.getStorageSync(BIOMETRIC_ENABLED_KEY)) {
@@ -122,6 +126,18 @@ function lockIfEnabled() {
     }
     // 指纹快捷解锁会在系统验证通过后恢复会话密钥；关闭时才清空当前进程密钥。
     wx.setStorageSync(LOCKED_KEY, true);
+  }
+}
+
+function pauseAutoLock() {
+  autoLockPauseCount += 1;
+}
+
+function resumeAutoLock(graceMs) {
+  autoLockPauseCount = Math.max(0, autoLockPauseCount - 1);
+  if (autoLockPauseCount === 0) {
+    const duration = typeof graceMs === "number" ? graceMs : AUTO_LOCK_RESUME_GRACE_MS;
+    autoLockPausedUntil = Date.now() + Math.max(0, duration);
   }
 }
 
@@ -632,6 +648,8 @@ module.exports = {
   setLockPasscode,
   verifyLockPasscode,
   lockIfEnabled,
+  pauseAutoLock,
+  resumeAutoLock,
   unlockWithPasscode,
   getSupportedBiometricModes,
   getUsableBiometricModes,

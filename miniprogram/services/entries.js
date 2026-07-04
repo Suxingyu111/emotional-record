@@ -128,6 +128,51 @@ async function addEntry(payload) {
   };
 }
 
+async function updateEntry(id, patch) {
+  const targetId = String(id || "");
+  const entries = readStoredEntries();
+  const index = entries.findIndex((entry) => entry && entry._id === targetId);
+  if (index < 0) {
+    throw new Error("没有找到这条记录。");
+  }
+
+  const secret = await getOrCreateSecretAsync();
+  const current = decryptEntry(entries[index]);
+  const mood = patch && patch.mood ? patch.mood : {
+    key: current.moodKey,
+    label: current.moodLabel,
+    score: current.moodScore,
+    color: current.moodColor,
+  };
+  const plainText = patch && Object.prototype.hasOwnProperty.call(patch, "text")
+    ? patch.text || ""
+    : current.plainText || "";
+  const payloadData = {
+    ...current,
+    moodKey: mood.key,
+    moodLabel: mood.label,
+    moodScore: mood.score,
+    moodColor: mood.color,
+    sceneKeys: patch && Array.isArray(patch.sceneKeys) ? patch.sceneKeys : current.sceneKeys || [],
+    encryptedText: await encryptTextAsync(plainText, secret),
+    textDigest: plainText ? String(plainText.length) : "",
+    hasText: Boolean(plainText),
+    updatedAt: Date.now(),
+  };
+  delete payloadData.plainText;
+
+  entries[index] = {
+    _id: targetId,
+    encryptedPayload: await encryptTextAsync(JSON.stringify(payloadData), secret),
+  };
+  writeStoredEntries(entries);
+  return {
+    ...payloadData,
+    _id: targetId,
+    plainText,
+  };
+}
+
 async function listEntries(options) {
   const hasLimit = options && Object.prototype.hasOwnProperty.call(options, "limit");
   const limit = hasLimit ? Number(options.limit) : 100;
@@ -188,6 +233,7 @@ function clearAllEntries() {
 
 module.exports = {
   addEntry,
+  updateEntry,
   listEntries,
   listAllEntries,
   exportEncryptedEntries,

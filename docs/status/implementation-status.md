@@ -1,6 +1,6 @@
 # 私叙心情本微信小程序实现状态
 
-日期：2026-06-28
+日期：2026-06-30
 当前数据模式：纯本地存储，不做登录认证，不上传云数据库或云存储。
 
 ## 当前完成范围
@@ -20,6 +20,8 @@
 - 已实现 12 种情绪和 8 类场景标签。
 - 已实现零文字记录。
 - 2026-06-28 已按最新参考图补齐记录页“自定义场景”快捷入口，可在记录过程中直接新增常用场景；新增场景继续复用服务层标签校验和去重规则。
+- 2026-06-30 已补齐记录页“最近常用”场景：页面从最近 30 条本机记录实时统计 `sceneKeys`，最多展示 4 个快捷场景，不新增缓存键，不上传或读取远端数据。
+- 2026-06-30 已补齐记录页保存后的轻量后续动作：保存成功后只展示“再记一条”和“查看今天”，不做分享、评分、打卡或营销提示。
 - 2026-06-28 已移除隐私确认弹窗和用户确认入口；记录与隐私页默认展示本地保存状态，记录默认加密保存在本机，页面会自动写入本地隐私状态。
 - 已实现本地隐私锁口令、指纹快捷解锁、切后台自动锁定，以及记录/日历/复盘/我的/隐私与数据页面解锁保护。
 - 已实现日记记录通过内置 `miniprogram/vendor/crypto-js.js` AES 加密后按 `sixu_entries` 索引和 `sixu_entry_{id}` 单条分片写入本机缓存；当前加密格式显式保存 IV 和 MAC，记录日期、情绪、场景与正文不会以明文字段暴露在本地缓存顶层，并保留旧格式解密兼容。
@@ -30,11 +32,18 @@
 - 已按当前产品要求移除记录页上传图片入口，小程序端不再写入图片字段；仅保留 `miniprogram/services/files.js` 无副作用兼容模块，避免开发者工具旧缓存引用时报错。
 - 已实现日历色签、时间轴、记录具体时间展示、月份前后切换、当月记录数展示和删除记录；新记录优先显示客户端记录时间，旧数据缺少时间戳时回退显示记录日期。
 - 2026-06-28 已优化日历页年月选择和记录列表展示：左上年月改为微信原生年月 `picker`，可直接选择目标年份月份并刷新月历；日期状态短线与选中日期圆圈拉开垂直间距；选中日期和记录时间胶囊样式同步记录页日期展示的轻量暖色标签语言；当天记录改为抽象情绪色签、场景标签和纵向时间线，不再使用表情脸或 emoji 表达情绪。
+- 2026-06-30 已新增日历页本地筛选和编辑入口：筛选项覆盖全部、有文字、常用情绪和高频场景，筛选仅影响当前本机列表与月历展示；记录行新增“编辑”入口，跳转到 `pages/record-edit/index` 后可修改情绪、场景和正文。
+- 2026-06-30 已新增记录编辑页：读取目标本机加密记录后在解锁态展示，保存时通过 `updateEntry` 重写整条 `encryptedPayload`，保留原记录日期、创建时间和 `_id`，不在本地缓存顶层暴露明文。
 - 已实现周/月/季度复盘入口，使用趋势图、情绪分布环形图和高频场景横向柱状图总结本机情绪日志，不再调用云函数聚合；复盘页会按当前选中的周/月/季度计算范围，左右箭头可切换上一/下一周、月或季度。
 - 已移除复盘页可选 AI 小结入口，当前页面不调用 `generateSummary`。
+- 2026-06-30 已新增复盘页“情绪 + 场景”组合观察和年度情绪色块：组合观察只统计本机结构化情绪和场景，年度色块仅展示日期、颜色、记录数和情绪标签，不包含日记正文，也不提供诊断或建议。
 - 已实现本机数据销毁入口、本地加密数据包导出/导入恢复和本地长图导出到相册；长图导出会读取全部本机未删除记录并完整分行绘制正文，销毁会明确提示不会删除已保存到系统相册的导出图片。
-- 2026-06-28 已按参考图拆分隐私页导出能力：“导出本地数据包”生成 `.suxx` 加密备份文件，不包含明文正文，并保存为小程序本机备份；“导入本地数据包”直接从最近一次本机备份覆盖恢复到当前设备；“保存到相册”生成包含明文的本地长图并触发相册保存授权，相册权限被拒绝时会引导用户打开设置后重试。
-- 2026-06-28 已修复 `.suxx` 数据包导出/导入误跳微信分享或聊天文件选择的问题：旧实现使用 `wx.shareFileMessage` 和 `wx.chooseMessageFile`，会进入聊天转发或聊天文件选择界面；当前导出只写入 `wx.env.USER_DATA_PATH` 并登记本机备份清单，导入直接用 `FileSystemManager.readFile` 读取最近本机备份。
+- 2026-06-29 已补齐换机恢复闭环：“导出本地数据包”生成 `.suxx` 加密备份文件后会调起微信文件转存入口，引导用户保存到文件传输助手或自己的聊天，勿发送给他人；“导入本地数据包”从聊天文件中选择 `.suxx` 后覆盖恢复到当前设备；“保存到相册”生成包含明文的本地长图并触发相册保存授权，相册权限被拒绝时会引导用户打开设置后重试。
+- 2026-06-29 已修复导出或导入 `.suxx` 期间返回小程序后被隐私锁打断的问题：文件转存、聊天文件选择期间会暂停自动锁定，回调结束后保留短暂返回宽限；普通切后台仍按隐私锁规则自动锁定。
+- 2026-06-29 已将 `.suxx` 导出优先级调整为先调起可见的微信文件转存入口，再兜底尝试系统另存，避免另存接口存在但用户找不到备份文件。
+- 2026-06-28 曾将 `.suxx` 数据包导出/导入限制在小程序本机备份清单内；2026-06-29 已按换机恢复诉求恢复用户可转移文件入口，仍不上传云端、不绑定微信账号。
+- 2026-06-30 已按下一阶段设计方案补齐隐私页“本地加密数据包”备份中心：页面会显示最近一次 `.suxx` 备份、备份数量和建议状态；导出成功后刷新备份状态；导入 `.suxx` 时会先解析文件并展示文件名、记录数和导出时间，用户确认后才覆盖恢复到当前设备。
+- 2026-06-30 已补齐隐私页数据健康提示：备份中心会展示当前本机记录数、备份数量和最近备份建议，不展示不稳定的容量百分比。
 - 2026-06-28 已优化隐私页“数据边界说明”：用户可见文案不再展示 `openid` 这类实现术语，改为说明记录只保存在当前设备、不随微信账号同步，且导出和销毁都只处理本机数据。
 - 2026-06-27 已加固导出流程：导出前必须二次确认，长图会按高度分页保存，保存后清理临时文件，避免单张画布静默截断或残留临时明文图片。
 - 已实现自定义情绪和自定义场景标签，并接入记录页。
@@ -61,6 +70,7 @@
   - 日历页重排为月度情绪地图、月份切换、本月记录数和选中日期色签时间轴，并补充选中日期无记录时的空状态。
   - 复盘页重排为周期切换、核心指标、趋势、分布和高频场景组成的观察仪表盘。
   - 我的页重排为私密档案、隐私入口和自定义标签区域。
+  - 2026-06-30 已为“我的”页隐私入口补充最近备份状态：读取本机 `.suxx` 备份清单显示最近备份日期或建议备份，不新增缓存键。
   - 隐私与数据页重排为确认状态、数据处理说明、安全开关、本地数据包导出、相册长图保存和销毁分区。
 - 已沉淀当前小程序 Design System 规范：
   - 新增 `docs/design/sixu-design-system.md`，基于当前 WXML/WXSS/JS 和正式设计方案归纳产品气质、目标用户、核心使用场景、视觉语言、组件规范、状态规范、图标/插画规范、文案语气和禁用规则。
@@ -136,6 +146,9 @@
   - 日历页空状态已补充“还没有记录 / 去记录一次”引导；我的页已补充本地隐私锁状态行；隐私页已补充“保存到相册”授权说明。
   - 记录保存成功已改为页面内深色胶囊 `保存好了` toast，贴近设计板反馈状态。
   - 2026-06-27 已修复记录页底部展示不全问题：保存按钮从 `bottom: 0` 抬到自定义 tabBar 上方，并在内容流末尾增加 `record-bottom-spacer`，保证 textarea 和保存按钮区域可以继续向下滚动到可见位置。
+  - 2026-06-30 已继续修复窄屏按钮挤压问题：记录页保存后的“再记一条 / 查看今天”增加底部滚动余量和按钮宽度约束；隐私页 `.suxx` 备份中心双按钮统一高度、补齐 `max-width` 与文本溢出保护，避免按钮贴近 tabBar 或互相覆盖。
+  - 2026-06-30 已完成一轮前端样式提质：全局 `soft-panel`、主/次/危险按钮和空状态补充更轻的纸面层次、内高光和按压反馈；自定义 tabBar 保持“只高亮图标”的交互规则，仅增强半透明底栏质感和图标触感；记录页、日历页、复盘页、我的页、隐私页和记录编辑页分别补齐卡片层次、筛选/标签按压态、备份中心主卡、组合观察小卡片、隐私入口反馈和固定编辑操作条，不改变路由、存储、隐私边界或核心文案。
+  - 2026-06-30 已按 `design-taste-frontend` 的 redesign-preserve 流程做 targeted evolution 审计：保留 6 个页面路由、4 个主 tab、现有核心文案和纯本地数据边界；锁屏态统一恢复为轻纸面 `lock-card`，避免同一 `soft-panel` 结构在锁屏中退化成透明容器。
   - 2026-06-27 已修复我的页自定义情绪/场景按钮横向溢出问题：自定义表单从 grid 改为可收缩 flex 布局，输入框设置 `min-width: 0`，添加按钮固定为 `164rpx` 并限制 `max-width`，避免按钮撑出页面。
   - 2026-06-27 已优化我的页自定义情绪/场景删除按钮：删除控件从原生 `button` 改为固定 `34rpx` 的可点击圆形图标，关闭图标放大到 `30rpx`，避免微信按钮默认宽度把标签撑长且保证图标可辨识。
   - 2026-06-27 已从我的页删除用户反馈功能区，移除前端 `submitFeedback` 调用、反馈输入状态和相关样式；历史云函数目录已从可部署项目中删除。
@@ -155,20 +168,22 @@
 - 2026-06-27 已根据“当前小程序没有登录认证，数据只存本地即可”的产品决策，将小程序主流程切换为纯本地存储。
 - `miniprogram/app.js` 不再初始化 `wx.cloud`，小程序端已删除 `miniprogram/services/cloudFunctions.js`。
 - `miniprogram/services/entries.js` 改为通过 `wx.setStorageSync` / `wx.getStorageSync` 读写 `sixu_entries` 记录索引和 `sixu_entry_{id}` 单条分片，记录日期、情绪、场景和正文整体加密为 `encryptedPayload`，本地缓存顶层不再暴露 `date`、`moodLabel` 或 `encryptedText`，并规避微信小程序单个 storage key 体积限制。
+- `miniprogram/services/entries.js` 新增 `updateEntry(id, patch)`，用于记录编辑页修改已有本机记录；该方法会解密旧记录、合并可编辑字段、刷新 `updatedAt` 并重新加密整条 payload，不修改原始记录日期和创建时间。
 - `miniprogram/services/entries.js` 新增 `exportEncryptedEntries()` 和 `restoreEncryptedEntries()`，仅导出/恢复 `_id` 与 `encryptedPayload`，用于生成或导入本地 `.suxx` 加密数据包；历史 `sixu_entries` 数组会在读取时自动迁移为索引加分片结构。
 - `miniprogram/services/local.js` 已支持无口令首次保存：没有口令的新用户会生成 `sixu_local_secret` 用于本机加密记录；用户选择设置隐私锁时会迁移为 `sixu_wrapped_secret` 并移除明文密钥。新口令要求至少 6 位、最多 32 位，允许纯数字。
 - `miniprogram/services/local.js` 已将指纹快捷解锁收敛为“先设置口令、再检查设备支持和指纹录入状态、开启时当场通过 `wx.startSoterAuthentication` 验证、验证成功后才写入开关和本机快捷解锁材料”的流程；用户取消或验证失败会保持关闭。
 - 2026-06-28 已新增忘记口令处理：五个锁屏页提供“忘记口令？”入口；未开启指纹快捷解锁时会直接提示原因，不再调起系统指纹认证；系统指纹验证通过且可从当前会话或本机快捷解锁材料恢复正文密钥时可重设新口令；不可恢复时只能强确认清空本机记录、密钥、隐私锁和自定义标签后重新开始。
 - `miniprogram/services/local.js` 新增 `getLocalExportState()` 和 `restoreLocalExportState()`，仅导出/恢复本地隐私状态、设置状态、自定义标签和 `sixu_wrapped_secret` 等可写入加密备份包的本地状态，不导出当前会话密钥；导入后生物识别开关固定关闭，需在新设备重新开启。
 - `miniprogram/utils/exportPackage.js` 新增 `.suxx` 本地数据包构建、解析校验、序列化和文件名生成能力；缺少恢复密钥且包含记录的数据包会被拒绝导入。
-- 2026-06-28 已完成个人主体上线前安全整改：本地记录写入遇到缓存容量或写入失败时会给出“先导出备份或删除旧记录”的恢复建议；隐私页导入 `.suxx` 前限制本机备份文本为 2MB 以内；保存相册时区分微信隐私授权失败和相册权限失败；隐私页直接展示“数据包只保存在小程序本机文件空间”和“长图会进入系统相册，销毁不会删除相册图片”。
+- 2026-06-28 已完成个人主体上线前安全整改：本地记录写入遇到缓存容量或写入失败时会给出“先导出备份或删除旧记录”的恢复建议；隐私页导入 `.suxx` 前限制备份文本为 2MB 以内；保存相册时区分微信隐私授权失败和相册权限失败；隐私页直接展示“.suxx 用于换机恢复”和“长图会进入系统相册，销毁不会删除相册图片”。
 - 2026-06-28 已移除隐私页遗留的“隐藏底部广告”设置入口；当前小程序不接入广告能力，`.suxx` 备份包也不再导出广告相关设置字段，一键销毁仍会兼容清理旧版 `sixu_hide_ads` 本地缓存键。
 - 2026-06-28 已将 `project.config.json` 的开发者工具基础库基线提升到 `2.32.3`，用于对齐微信官方隐私协议查询能力的最低基础库版本；当前小程序仍不主动调用 `wx.getPrivacySetting`。
 - `miniprogram/utils/privacyCrypto.js` 已按微信小程序文档补充异步 `wx.getRandomValues({ length, success })` 兜底，并继续兼容 `wx.getUserCryptoManager().getRandomValues`、浏览器 `crypto.getRandomValues` 和 Node `crypto.randomBytes`，减少开发者工具或基础库差异导致的“缺少安全随机数能力”失败。
 - `docs/api/local-data.md` 已同步记录隐私锁口令材料格式、默认 PBKDF2 迭代数、单次解包验证路径、旧材料兼容策略和 `encryptedPayload` 本地数据契约。
 - `pages/record/index` 保存记录时不再要求配置云环境。
-- `pages/review/index` 直接读取本机记录并按周/月/季度过滤后聚合统计。
-- `pages/privacy/index` 受隐私锁保护；`.suxx` 本地数据包导出、导入恢复、导出长图和一键销毁均只处理本机数据；导出长图前会明确提示长图含明文且只保存到本地相册，导出成功后会清理临时文件；相册授权失败时会引导打开设置；一键销毁会清理 `sixu_entries`、`sixu_entry_{id}`、本地密钥、本地隐私状态、隐私锁和自定义标签，但不会删除已保存到系统相册的导出图片或已导出的 `.suxx` 文件。
+- `pages/record-edit/index` 通过本机列表读取和 `updateEntry` 更新记录，继续受隐私锁保护，不调用云端接口。
+- `pages/review/index` 直接读取本机记录并按周/月/季度过滤后聚合统计；组合观察和年度情绪色块只使用结构化字段，不读取、展示或上传日记正文。
+- `pages/privacy/index` 受隐私锁保护；`.suxx` 本地数据包导出、导入恢复、导出长图和一键销毁均只处理本机数据；导出长图前会明确提示长图含明文且只保存到本地相册，导出成功后会清理临时文件；相册授权失败时会引导打开设置；导入 `.suxx` 覆盖恢复前会展示文件名、记录数和导出时间；一键销毁会清理 `sixu_entries`、`sixu_entry_{id}`、本地密钥、本地隐私状态、隐私锁和自定义标签，但不会删除已保存到系统相册的导出图片或已导出的 `.suxx` 文件。
 - 新增 `docs/api/local-data.md` 作为当前前端联调和后续开发的数据契约。
 - 2026-06-27 已补充输入校验契约：`addEntry` 正文长度与本地高危提示边界、`addCustomMood` 和 `addCustomScene` 的长度、字符、链接/联系方式/推广内容限制，以及重复标签处理规则。
 - 2026-06-27 已补充自定义标签删除契约：`removeCustomMood(key)` 写回 `sixu_custom_moods`，`removeCustomScene(key)` 写回 `sixu_custom_scenes`；缺失或不存在的 `key` 不抛错并返回当前数组。
@@ -176,6 +191,10 @@
 ### 历史云开发端
 
 历史 CloudBase 资源属于早期方案，当前小程序运行时不再调用。2026-06-27 已删除可部署的 `cloudfunctions/` 目录、`miniprogram/envList.js`、`uploadCloudFunction.sh` 和 `project.config.json` 中的云函数根目录配置，并将 `uploadWithSourceMap` 固定为 `false`。2026-06-28 已继续移除未引用的 quickstart 云开发弹层、旧云开发说明图片和 CloudBase skill 锁文件。后续如重新引入云端能力，需要重新设计接口、权限、隐私说明和测试。
+
+2026-06-29 上传排障结论：当前源码不再包含 `cloudTipModal` 或旧 quickstart 云开发资源；若微信开发者工具仍报 `components/cloudTipModal/index.wxml` 缺失，原因是开发者工具旧编译缓存或旧项目本地状态仍把 quickstart 资源算入上传包。已备份并清理微信开发者工具中原项目与临时上传目录的本地项目记录、编译缓存、目录缓存和骨架缓存；后续主流程恢复为只导入 `/Users/suxingyu/ai-code/emotional-record` 原目录开发、编译、上传。`npm run sync:upload` 仅作为再次遇到工具缓存异常时的备用隔离方案；源码侧不应补回 `cloudTipModal` 空组件。
+
+2026-06-29 代码质量图片资源修复结论：微信开发者工具“图片和音频资源大小应不超过 200K”按代码包内图片/音频资源总量触发；当前无单个图片超过 200KB，但图片总量曾约 364.5KB。已移除未被页面引用的 `miniprogram/images/sixu/backgrounds/*.png` 运行包图片，仅保留对应 SVG 源文件，并将本地 `npm run check` 调整为校验图片/音频总量不超过 200KB。
 
 ## 重要业务约束
 
@@ -186,7 +205,7 @@
 - 日记记录在小程序端整体加密后写入本机缓存 `sixu_entry_{id}.encryptedPayload`，`sixu_entries` 只保存索引。
 - 新记录保存前不再强制设置本地口令；未设置时正文密钥保存在 `sixu_local_secret`，设置本地口令后会迁移为 `sixu_wrapped_secret` 保存口令包裹结果；锁定后读取正文必须先使用口令解锁。
 - 本地 `.suxx` 数据包不包含明文正文，但包含加密记录和口令包裹后的密钥材料，应只保存到自己的设备；有记录但尚未设置本地口令时，导出前会要求先设置口令，确保新手机导入后可用原口令恢复正文。
-- 微信手机端没有官方通用 API 可以把任意 `.suxx` 文件静默保存到系统下载目录；当前导出保存在小程序本机文件空间内，导入只读取最近本机备份且限制 2MB 文本体积，换机前需要通过系统迁移或手动转移备份文件。
+- 微信手机端没有官方通用 API 可以把任意 `.suxx` 文件静默保存到系统下载目录；当前导出会先写入小程序文件空间，再调起微信文件转存入口，用户需主动保存到文件传输助手或自己的聊天；新手机导入时从聊天文件选择 `.suxx`，并限制 2MB 文本体积。
 - 导出长图会把明文保存到系统相册；一键销毁只能清理小程序本机缓存，不能删除已经保存到系统相册的图片或已导出的 `.suxx` 文件。
 - 用户清空微信缓存、卸载小程序或更换设备后，只有提前导出的可恢复 `.suxx` 数据包可用于恢复；没有备份包时历史记录和本地密钥无法恢复。
 - 当前记录页不再上传图片，也不写入图片字段。
@@ -194,13 +213,55 @@
 
 ## 已执行验证
 
+- 2026-06-30 前端样式提质验证：
+  - `node --test tests/ui-redesign.test.js`：通过，覆盖全局按压反馈、面板内高光、锁屏轻纸面卡片、tabBar 图标触感、记录页保存后动作区、日历筛选选中态、复盘组合小卡片、我的页自定义入口触感、隐私页备份中心质感和记录编辑页固定操作条。
+  - `npm test`：通过，102 个测试全部通过。
+  - `npm run check`：通过，项目结构、本地优先边界、主包体积和图片/音频资源体积检查成功。
+  - `npm run verify:design-plan`：通过，7 组 61 项设计方案覆盖检查全部通过。
+  - `npm run verify:acceptance -- --skip-devtools`：通过，串行完成测试、结构检查、设计方案覆盖、JS 语法检查、隐私边界扫描、`project.config.json` guard、`git diff --check` 和上传包同步；本轮样式优化未运行 DevTools runtime 验收。
+  - `git diff --check`：通过，未发现 whitespace 错误。
+- 2026-06-30 阶段复盘折线图修复验证：
+  - 问题现象：复盘页“情绪起伏趋势”图表中点位没有准确连成折线；当某些分值接近或超过原 0-10 纵轴上限时，点位和高亮分值会贴顶甚至显示不全。
+  - 根因：旧实现用 `flex` 布局摆放点位，但折线段按 `100 / (n - 1)` 百分比计算，线段起点与实际点中心不一致；同时纵轴固定为 0-10，并把原始情绪分强行压缩到固定范围，缺少高分留白和超出值的动态坐标轴。
+  - 修复：复盘图表改为由 `createTrendChartState()` 统一生成动态坐标轴、图表宽度、点位 rpx 坐标和线段 rpx 几何；WXML/WXSS 使用同一套坐标渲染点、线和刻度，线段从当前点坐标出发并旋转到下一个点；纵轴会根据当前趋势最大值生成上限和中间刻度，最大值为 10 或更高时自动留出顶部空间。
+  - 验证：`node --check miniprogram/utils/reviewCharts.js`、`node --check miniprogram/pages/review/index.js`、`node --check scripts/verify-devtools-runtime.js` 通过；`node --test tests/stats.test.js tests/ui-redesign.test.js` 通过，10 个测试全部通过；`npm run verify:devtools` 通过，已新增复盘折线图动态纵轴和线段起点运行时断言；`npm run verify:acceptance` 通过，102 个测试、项目结构检查、设计方案覆盖、JS 语法检查、隐私边界扫描、`git diff --check`、上传包同步和 DevTools runtime 验收均通过。
+- 2026-06-30 隐私页重复导出/导入入口修复验证：
+  - 问题现象：隐私与数据页“本地加密数据包”卡片内已提供“导出 .suxx 备份 / 从 .suxx 恢复”两个新版备份中心按钮，但下方旧数据操作列表仍保留“导出本地数据包 / 导入本地数据包”，造成同一能力重复出现。
+  - 根因：P1 备份中心升级时新增了上方主操作区，但未移除旧版 `.suxx` 导出/导入列表项。
+  - 修复：仅保留备份中心内的 `.suxx` 导出/恢复入口；旧数据操作列表只保留“保存到相册”明文长图入口，避免重复和风险层级混淆。
+  - 验证：`node --test tests/review-fixes.test.js tests/ui-redesign.test.js` 通过，19 个测试全部通过；测试已新增约束，隐私页 WXML 不得再出现旧的“导出本地数据包 / 导入本地数据包”重复入口。
+- 2026-06-30 记录编辑页路由定时器修复验证：
+  - 问题现象：微信开发者工具报 `[Page route 错误(system error)] routeDone with a webviewId ... is not found`，发生在页面路由完成时找不到旧 webview。
+  - 根因：`pages/record-edit/index` 保存成功后使用固定 `setTimeout(() => wx.navigateBack(...), 350)` 延迟返回；如果页面在延迟期间被 tab 切换、返回、预览刷新或重新编译隐藏/销毁，旧页面定时器仍可能继续触发路由请求，导致微信内部路由完成事件指向已不存在的 webview。
+  - 修复：记录编辑页新增可取消的 `scheduleReturnAfterSave()` 和 `clearReturnTimer()`；`onHide` / `onUnload` 会清理延迟返回定时器，定时器触发前会确认当前页面仍是 `pages/record-edit/index`，并在单页栈场景下兜底切回日历页。
+  - 验证：`node --check miniprogram/pages/record-edit/index.js` 通过；`node --test tests/review-fixes.test.js` 通过，18 个测试全部通过；`npm run verify:acceptance` 通过，101 个测试、项目结构检查、设计方案覆盖、JS 语法检查、隐私边界扫描、`git diff --check`、上传包同步和 DevTools runtime 验收均通过。
+- 2026-06-30 下一阶段产品与 UI 功能首轮实现验证：
+  - `node --test tests/local-entries.test.js`：通过，覆盖 `updateEntry` 重新加密覆盖已有本机记录、保留原记录日期和创建时间、本地缓存顶层不暴露明文。
+  - `node --test tests/stats.test.js`：通过，覆盖“情绪 + 场景”组合观察和年度情绪色块；年度色块不包含日记正文。
+  - `node --test tests/review-fixes.test.js`：通过，覆盖隐私页备份中心、`.suxx` 导入预览、日历筛选、编辑入口、`pages/record-edit/index` 路由、记录页“最近常用”场景、保存后轻动作、隐私页本机记录数和“我的”页最近备份提示。
+  - `find miniprogram scripts tests -type f -name '*.js' -not -path 'miniprogram/vendor/*' -print0 | xargs -0 -n1 node --check`：通过，相关新增和修改 JS 文件语法检查成功。
+  - `npm test`：通过，101 个测试全部通过。
+  - `npm run check`：通过，项目结构、本地优先边界、主包体积和图片/音频资源体积检查成功。
+  - `npm run verify:design-plan`：通过，已新增为下一阶段设计方案覆盖门禁；当前 7 组 61 项检查全部通过，覆盖 P0 稳定基线、备份中心、记录编辑、回看与复盘增强、体验细化与数据健康、第五阶段 DevTools/真机能力验收入口，以及本地优先和隐私边界。
+  - `npm run sync:upload`：通过，已同步上传目录 `/Users/suxingyu/ai-code/emotional-record-upload`，当前小程序包体积约 661KB。
+  - `npm run verify:acceptance`：通过，已固化为当前完整自动化验收入口，串行执行测试、结构检查、设计方案覆盖校验、JS 语法检查、隐私边界扫描、`project.config.json` guard、`git diff --check`、上传包同步和 DevTools runtime 验收；没有 DevTools automator 时可用 `npm run verify:acceptance -- --skip-devtools` 跳过最后一段。
+  - `npm run verify:devtools`：通过，固定复用本轮 DevTools runtime 验收脚本；脚本会连接 `ws://127.0.0.1:9420`，对小程序本地 storage 先快照后恢复，覆盖记录保存、日历筛选/删除、记录编辑、复盘周期切换、`.suxx` 导出、导入预览、长图保存调用链、一键销毁、后台锁定和指纹/文件/相册相关 API 调用链。2026-06-30 已补充系统能力失败分支验收：指纹验证取消后保持快捷解锁关闭且 pending 复位；`.suxx` 文件转存失败后展示“数据包已生成，尚未转存”且导出状态复位；聊天文件选择取消、错误扩展名和破损 `.suxx` 均展示“导入失败”，且不保留待导入包或导入摘要；相册授权拒绝后进入“需要相册权限”设置引导且导出状态复位，用户确认后会调用 `wx.openSetting`。2026-06-30 已补充第五阶段布局验收：四个 tab 页均确认自定义 tabBar 实例存在且包含 4 个入口，记录、日历、复盘、我的、隐私页关键模块均在 DevTools 运行时返回有效几何尺寸；记录页底部保存按钮底部为 `744px`，安全区底部为 `810px`，底部 spacer 为 `80px`，可证明保存动作未压到安全区或底部导航区域。
+  - `git diff --check`：通过，未发现 whitespace 错误。
+  - 微信开发者工具运行日志验证：本机运行中的微信开发者工具已加载当前项目并监听源码变化；`WeappLog/logs/2026-06-29-22-23-14-812-SfrjpBxgSu.log` 记录到 `finish load user code`、`webview page ready`，并在本轮修改 `miniprogram/pages/record/index.*`、`miniprogram/pages/privacy/index.*`、`docs/status/implementation-status.md` 后触发 `compile onFileChange`。日志中检出的 `appid missing`、插件 manifest 和工具更新错误来自当前无真实 AppID/工具插件状态，不是本轮新增代码语法错误。
+  - 微信开发者工具 CLI 自动化验证：已先退出旧 DevTools 会话，再通过 `/Applications/wechatwebdevtools.app/Contents/MacOS/cli --debug open --port 19676 --project /Users/suxingyu/ai-code/emotional-record --disable-gpu` 按官方提示确认开启服务端口；当前 `.ide-status=On`，IDE HTTP 服务监听 `127.0.0.1:19676`。`cli --debug islogin --port 19676` 返回已登录；`cli --debug preview --port 19676 --project /Users/suxingyu/ai-code/emotional-record --qr-format terminal --info-output /tmp/sixu-preview/info.json` 成功生成预览二维码，工具端报告预览包体 `451.9 KB`。`cli build-npm` 返回 `__NO_NODE_MODULES__`，符合当前小程序运行依赖已内置、无需构建 npm 的结构；当前 DevTools 稳定版的 `engine build` 入口返回 `Cannot GET /engine/build`，不作为本项目构建验收路径。
+  - 微信开发者工具 automator 验证：已临时使用 `/tmp/sixu-automator` 安装 `miniprogram-automator@0.12.1`，通过 `cli auto --auto-port 9420 --trust-project` 连接当前项目。自动化通道读取到 `platform=devtools`、基础库 `3.16.2`、窗口 `390x844`；已验证可进入 `pages/record/index`、`pages/calendar/index`、`pages/review/index`、`pages/profile/index` 和 `pages/privacy/index`。当前工具版本下 `page.data()`、`page.setData()`、外部 selector 和 screenshot 协议存在挂起风险，因此本轮改用小程序运行时 `evaluate()` 调用页面方法、`wx` 本地存储读取断言和页面内 `createSelectorQuery()` 几何断言。已完成记录页保存零文字临时记录、保存含正文临时记录、保存后轻动作状态、日历“有文字”筛选、日历删除、编辑页 `reLaunch` 直达加载并保存修改、日历页读取编辑后的明文与情绪/场景、复盘页统计临时记录并生成组合观察和年度色块、复盘周/季度切换、隐私页刷新本机记录数与最近 `.suxx` 备份状态、`.suxx` 导出文件不含临时明文正文、一键销毁清空本机记录、隐私锁切后台模拟锁定与草稿清理、口令弹窗解锁、五个页面关键模块渲染、四个 tabBar 入口实例和记录页保存按钮安全区的冒烟验证。另通过 DevTools runtime stub 验证手机能力调用链：开启指纹快捷解锁会依次调用 `wx.checkIsSupportSoterAuthentication`、`wx.checkIsSoterEnrolledInDevice` 和 `wx.startSoterAuthentication`；导出 `.suxx` 会调用 `wx.shareFileMessage` 转存；导入 `.suxx` 会调用 `wx.chooseMessageFile({ extension: ["suxx"] })` 并进入导入前预览；长图导出会调用 `wx.canvasToTempFilePath` 和 `wx.saveImageToPhotosAlbum` 并展示完成态。失败分支已覆盖：SOTER 返回非成功码、`shareFileMessage` 取消、`chooseMessageFile` 取消、错误文件扩展名、破损 `.suxx`、`saveImageToPhotosAlbum` 授权拒绝，以及相册权限弹窗确认后的 `wx.openSetting` 调用。破坏性验证前均先快照本地 storage，结束后恢复；所有临时记录、临时口令和临时备份清单均已清理，最终 `sixu_entries` 与 `sixu_local_data_package_files` 均恢复到运行前状态。
+  - 覆盖：隐私页 `.suxx` 备份中心、导入前摘要确认、记录编辑页、本地筛选日历、复盘组合观察、年度情绪色块、记录页最近常用场景、保存后轻动作、数据健康提示和纯本地数据边界。
+- 2026-06-29 换机恢复数据包闭环验证：
+  - `npm test`：通过，94 个测试全部通过。
+  - `npm run check`：通过，项目结构检查成功。
+  - 覆盖：`.suxx` 导出后调起用户可转移文件入口，导入从聊天文件中选择 `.suxx`，页面和文档边界更新为“手动发送或保存，不自动同步”，文件导出/导入期间不触发自动锁屏。
 - 2026-06-28 个人主体上线前二次整改验证：
   - `npm run check`：通过，项目结构检查成功。
   - `npm test`：通过，92 个测试全部通过。
   - JS 语法检查：通过。
   - `git diff --check`：通过，未发现 whitespace 错误。
   - `npm audit --omit=dev`：通过，0 个漏洞。
-  - 小程序云/网络/分享文件/身份字段扫描：通过，`miniprogram/` 未检出 `wx.cloud`、`callFunction`、云数据库 API、`wx.request`、`wx.uploadFile`、`wx.downloadFile`、WebSocket、`wx.shareFileMessage`、`wx.chooseMessageFile`、`openid` 或 `OPENID`。
+  - 小程序云/网络/身份字段扫描：通过，`miniprogram/` 未检出 `wx.cloud`、`callFunction`、云数据库 API、`wx.request`、`wx.uploadFile`、`wx.downloadFile`、WebSocket、`openid` 或 `OPENID`；`.suxx` 备份允许用户主动调用微信文件发送和聊天文件选择入口。
   - 覆盖：本地记录从 `sixu_entries` 单 key 数组升级为 `sixu_entries` manifest 加 `sixu_entry_{id}` 单条分片，保留旧数组自动迁移和 `.suxx` 导出/导入数组契约；本地写入失败恢复提示；`.suxx` 导入体积限制；微信隐私授权与相册权限失败提示；隐私页数据包和相册边界文案；开启指纹快捷解锁前必须当场完成 SOTER 验证，失败时保持关闭；开启认证期间 switch 回弹不会写入关闭状态；开启认证期间微信生命周期 `onHide` 不会锁屏或清空会话密钥；SOTER `success` 返回非 0 `errCode` 时不写入快捷材料；锁屏“使用指纹”在已开启时只触发系统指纹验证，不再回退到口令弹窗，未开启时直接提示原因且不调用系统指纹认证；小程序冷启动后同一指纹可恢复本机快捷解锁材料并打开；旧版缺失快捷材料时口令解锁成功会自动补建材料；忘记口令时已开启指纹才触发指纹验证，未开启时直接提示原因，再按当前会话或本机快捷解锁材料状态重设口令或强确认清空重开；服务类目仍作为微信公众平台后台配置项处理，代码不硬编码类目。
 - 2026-06-28 个人主体上线前遗留广告设置清理验证：
   - `npm run check`：通过，项目结构检查成功。
@@ -218,10 +279,18 @@
   - `npm run check`：通过，项目结构检查成功，`miniprogram/` 当前约 1060KB，仍低于 2048KB 真机调试限制。
 - 2026-06-28 真机调试包体积修复验证：
   - `npm run check`：通过，项目结构检查成功，并确认 `miniprogramRoot` 源文件体积未超过 2MB。
-  - 本地体积复核：`miniprogram/` 当前约 666.2KB，已低于真机调试 2048KB 限制。
+- 2026-06-29 上传前包体积和旧缓存排障验证：
+  - `npm run check`：通过，项目结构检查成功，并新增 1.5MB 主包质量线和 200KB 图片/音频资源总量质量线检查。
+  - `npm test`：通过，94 个测试全部通过。
+  - 已将运行时封面图 `miniprogram/images/sixu/brand/sixu-moodbook-cover-720.jpg` 从约 254KB 压缩到约 131KB，保持尺寸不变。
+  - 已生成不含 `.git`、`node_modules`、测试和文档噪音的同级上传目录；目录内仅保留 `project.config.json`、本机 `project.private.config.json` 和 `miniprogram/`，并确认不存在 `cloudTipModal`、`cloud_dev`、`create_env`、`ai_example` 或 `pages/example` 残留。
+  - 新增 `npm run sync:upload` 上传目录同步命令：先执行项目检查，再重建 `/Users/suxingyu/ai-code/emotional-record-upload`，只复制上传所需配置和 `miniprogram/`。
+  - 已将微信开发者工具中原项目和临时上传目录的旧本地项目状态移入 `CodexCacheBackup-2026-06-29T14-18-23` 备份目录；活动 `WeappLocalData` 与 `WeappCache` 中不再检出原项目路径、临时上传目录路径、`cloudTipModal` 或旧 quickstart 资源。
+  - 已移除未引用的运行包背景 PNG，仅保留背景 SVG 源文件；图片/音频资源总量降至 175.2KB，低于微信开发者工具 200KB 代码质量线。
+  - 本地体积复核：`miniprogram/` 当前约 956KB，已低于真机调试 2048KB 限制。
 - 2026-06-28 本地数据包导出与导入恢复专项验证：
   - `npm test`：通过，68 个测试全部通过。
-  - 覆盖：本地记录加密保存、`.suxx` 数据包构建/解析校验、导出/导入不调用 `wx.shareFileMessage` / `wx.chooseMessageFile` 的静态约束、导入恢复写回、本地隐私状态恢复、原口令解锁恢复记录、自定义标签恢复和导入后生物识别开关关闭。
+  - 覆盖：本地记录加密保存、`.suxx` 数据包构建/解析校验、导出后调起用户可转移文件入口、导入从用户选择的 `.suxx` 文件恢复、导入恢复写回、本地隐私状态恢复、原口令解锁恢复记录、自定义标签恢复和导入后生物识别开关关闭。
   - `npm run check`：通过，项目结构检查成功。
   - JS 语法检查：通过。
   - `git diff --check`：通过，未发现 whitespace 错误。
@@ -284,14 +353,14 @@
 
 ## 当前限制
 
-- 尚未执行微信开发者工具真机预览验证；当前加密模块已内置到小程序目录，不再依赖微信开发者工具构建 npm。
-- 微信开发者工具真机预览前，需要确认保存相册权限授权流程。
+- 微信开发者工具 CLI 服务端口已恢复并完成预览包生成；`miniprogram-automator` 的页面 `data/setData/selector` 查询在当前工具版本下仍会挂起，本轮已绕行到运行时 `evaluate()` 完成核心页面、本地数据写入、删除、导出、销毁和后台锁定模拟冒烟，并固化为 `npm run verify:devtools`。当前仍尚未完成自动化点击级走查和真机扫码实操。当前加密模块已内置到小程序目录，不再依赖微信开发者工具构建 npm。
+- 指纹、聊天文件选择、文件转存和保存相册的页面调用链已通过 DevTools runtime stub 验证；真实系统弹窗、用户取消/拒绝、相册权限页和微信聊天文件面板体验仍需扫码真机复核。切后台锁定已完成 DevTools 运行时模拟，仍建议在真机上复核生命周期表现。
 - 当前隐私锁为本地口令 + 指纹快捷解锁；开启快捷解锁时，切后台返回或小程序冷启动后均可先验证指纹，再用本机快捷解锁材料恢复正文密钥。清空缓存、卸载、换机或导入 `.suxx` 后，指纹快捷解锁材料不可恢复，需要重新输入口令并开启指纹。
 - 尚未实现 3x3 手势图案锁。
 
 ## 下一步建议
 
-1. 在微信开发者工具中进行模拟器编译。
-2. 真机预览完整走通：记录页和隐私页无隐私确认弹窗、保存本机记录、日历查看、本地复盘、导出相册、销毁本机数据。
-3. 在真机上验证保存相册授权和后台锁定流程。
+1. 保持微信开发者工具服务端口开启，继续用 CLI `preview` 作为每轮真机预览前的工具端编译守门。
+2. 真机预览完整走通：记录页和隐私页无隐私确认弹窗、保存本机记录、日历查看、编辑与删除、本地复盘、导出 `.suxx`、从聊天文件导入、导出相册、销毁本机数据。
+3. 在真机上验证指纹快捷解锁、保存相册授权、聊天文件选择、文件转存和后台锁定流程。
 4. 如需更贴近原始方案，可继续扩展 3x3 手势图案锁。

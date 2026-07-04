@@ -1,4 +1,4 @@
-const { getPrivacyAccepted, acceptPrivacy, getSettings, updateSetting, clearLocalPrivateData, setLockPasscode, unlockWithPasscode, getUsableBiometricModes, verifyBiometricForEnable, promptUnlock, requestUnlock, requestBiometricUnlock, getLocalExportState, restoreLocalExportState } = require("../../services/local");
+const { getPrivacyAccepted, acceptPrivacy, getSettings, updateSetting, clearLocalPrivateData, setLockPasscode, unlockWithPasscode, getUsableBiometricModes, verifyBiometricForEnable, promptUnlock, requestUnlock, requestBiometricUnlock, getLocalExportState, restoreLocalExportState, pauseAutoLock, resumeAutoLock } = require("../../services/local");
 const { clearAllEntries, exportEncryptedEntries, listAllEntries, restoreEncryptedEntries } = require("../../services/entries");
 const { hiddenModal, showPageModal, hidePageModal, updatePageModalInput, showUnlockModal, resolveUnlockModal } = require("../../utils/sixuModal");
 const { showForgotPasscode, handlePasscodeRecoveryConfirm } = require("../../utils/passcodeRecovery");
@@ -29,6 +29,11 @@ Page({
     modalAction: "",
     modalInput: "",
     biometricSwitchPending: false,
+    recentBackup: null,
+    backupAdviceText: "还没有本地备份",
+    localBackupFileCount: 0,
+    localRecordCount: 0,
+    pendingImportSummary: null,
   },
 
   async onShow() {
@@ -42,6 +47,7 @@ Page({
     this.setData({
       privacyAccepted: Boolean(privacyState),
       settings: getSettings(),
+      ...createLocalBackupState(),
     });
   },
 
@@ -174,9 +180,9 @@ Page({
     showPageModal(this, "packageExportConfirm", {
       variant: "review",
       title: "导出本地数据包",
-      copy: "将生成 .suxx 加密备份文件，包含本机加密记录和口令包裹后的密钥材料，请只保存到自己的设备。",
+      copy: "将生成 .suxx 加密备份文件，并打开微信文件转存入口。请选择文件传输助手或自己的聊天保存，勿发送给他人。",
       cancelText: "取消",
-      confirmText: "继续导出",
+      confirmText: "生成并转存",
     });
   },
 
@@ -184,10 +190,16 @@ Page({
     this.setData({ packageExporting: true });
     try {
       const result = await this.exportEncryptedDataPackage();
+      const transferResult = await saveTransferableDataPackageFile(result).catch((error) => ({
+        ok: false,
+        error,
+      }));
       showPageModal(this, "packageExportDone", {
-        variant: "safe",
-        title: "数据包已生成",
-        copy: `已保存 ${result.fileName} 到本机备份，可直接在本页导入恢复。换机前仍需通过系统迁移或手动转移备份文件。`,
+        variant: transferResult.ok ? "safe" : "review",
+        title: transferResult.ok ? "数据包已生成" : "数据包已生成，尚未转存",
+        copy: transferResult.ok
+          ? `已生成 ${result.fileName}。请确认已保存到文件传输助手或自己的聊天，换机后从聊天文件选择这个 .suxx 导入恢复。`
+          : `已生成 ${result.fileName} 到小程序本机备份，但当前微信版本未完成文件转存。请升级微信后重新导出，或在旧手机上继续使用本机备份。`,
         single: true,
         confirmText: "知道了",
       });
@@ -201,6 +213,7 @@ Page({
       });
     } finally {
       this.setData({ packageExporting: false });
+      this.refresh();
     }
   },
 
@@ -236,18 +249,17 @@ Page({
 
   async importDataPackage() {
     try {
-      const file = getLatestLocalDataPackageFile();
-      if (!file) {
-        throw new Error("这台设备还没有本地备份，请先导出本地数据包。");
-      }
+      const file = await chooseTransferableDataPackageFile();
       const content = await readLocalFileAsText(file.filePath);
       const dataPackage = parseLocalDataPackage(content);
+      const importSummary = createImportPackageSummary(dataPackage, file.fileName || "本地数据包");
       this.pendingImportPackage = dataPackage;
       this.pendingImportFileName = file.fileName || "本地数据包";
+      this.setData({ pendingImportSummary: importSummary });
       showPageModal(this, "packageImportConfirm", {
         variant: "danger",
         title: "导入本地数据包",
-        copy: `将用 ${this.pendingImportFileName} 覆盖当前本机数据，并恢复 ${dataPackage.recordCount || 0} 条记录。导入后需用原本地口令解锁。`,
+        copy: `将用 ${importSummary.fileName} 覆盖当前本机数据。记录数：${importSummary.recordCount} 条；导出时间：${importSummary.exportedAtText}。导入后需用原本地口令解锁。`,
         cancelText: "取消",
         confirmText: "确认导入",
         confirmType: "danger",
@@ -256,7 +268,7 @@ Page({
       showPageModal(this, "notice", {
         variant: "danger",
         title: "导入失败",
-        copy: error.message || "请选择有效的 .suxx 数据包。",
+        copy: error.message || "请从聊天文件中选择有效的 .suxx 数据包。",
         single: true,
         confirmText: "知道了",
       });
@@ -281,6 +293,7 @@ Page({
     restoreLocalExportState(dataPackage);
     this.pendingImportPackage = null;
     this.pendingImportFileName = "";
+    this.setData({ pendingImportSummary: null });
     this.refresh();
     showPageModal(this, "notice", {
       variant: "safe",
@@ -449,6 +462,7 @@ Page({
     if (this.data.modalAction === "packageImportConfirm") {
       this.pendingImportPackage = null;
       this.pendingImportFileName = "";
+      this.setData({ pendingImportSummary: null });
     }
     if (this.data.modalAction === "unlock") {
       resolveUnlockModal(this, false);
@@ -651,7 +665,7 @@ function readLocalFileAsText(filePath) {
       success: (res) => {
         const content = String(res.data || "");
         if (calculateTextByteLength(content) > MAX_LOCAL_DATA_PACKAGE_BYTES) {
-          reject(new Error("数据包过大，请保留 2MB 以内的本机备份文件。"));
+          reject(new Error("数据包过大，请保留 2MB 以内的 .suxx 备份文件。"));
           return;
         }
         resolve(content);
@@ -659,6 +673,131 @@ function readLocalFileAsText(filePath) {
       fail: () => reject(new Error("读取数据包失败。")),
     });
   });
+}
+
+function saveTransferableDataPackageFile(file) {
+  if (typeof wx === "undefined") {
+    return Promise.reject(new Error("当前环境不支持保存数据包。"));
+  }
+  if (typeof wx.shareFileMessage === "function") {
+    return new Promise((resolve, reject) => {
+      pauseAutoLock();
+      try {
+        wx.shareFileMessage({
+          filePath: file.filePath,
+          fileName: file.fileName,
+          success: () => {
+            resumeAutoLock();
+            resolve({ ok: true, method: "shareFileMessage" });
+          },
+          fail: (error) => {
+            resumeAutoLock();
+            reject(error);
+          },
+        });
+      } catch (error) {
+        resumeAutoLock();
+        reject(error);
+      }
+    });
+  }
+  if (typeof wx.saveFileToDisk === "function") {
+    return new Promise((resolve, reject) => {
+      pauseAutoLock();
+      try {
+        wx.saveFileToDisk({
+          filePath: file.filePath,
+          success: () => {
+            resumeAutoLock();
+            resolve({ ok: true, method: "saveFileToDisk" });
+          },
+          fail: (error) => {
+            resumeAutoLock();
+            reject(error);
+          },
+        });
+      } catch (error) {
+        resumeAutoLock();
+        reject(error);
+      }
+    });
+  }
+  return Promise.reject(new Error("当前微信版本不支持保存备份文件。"));
+}
+
+function chooseTransferableDataPackageFile() {
+  if (typeof wx === "undefined" || typeof wx.chooseMessageFile !== "function") {
+    return Promise.reject(new Error("当前微信版本不支持选择数据包，请升级微信后再试。"));
+  }
+  return new Promise((resolve, reject) => {
+    pauseAutoLock();
+    try {
+      wx.chooseMessageFile({
+        count: 1,
+        type: "file",
+        extension: ["suxx"],
+        success: (res) => {
+          const file = res && res.tempFiles && res.tempFiles[0];
+          if (!file || !file.path) {
+            reject(new Error("没有选择可恢复的数据包。"));
+            return;
+          }
+          if (file.name && !/\.suxx$/i.test(file.name)) {
+            reject(new Error("请选择 .suxx 数据包。"));
+            return;
+          }
+          resolve({
+            fileName: file.name || "本地数据包.suxx",
+            filePath: file.path,
+            size: file.size || 0,
+          });
+        },
+        fail: reject,
+        complete: () => {
+          resumeAutoLock();
+        },
+      });
+    } catch (error) {
+      reject(error);
+      resumeAutoLock();
+    }
+  });
+}
+
+function createLocalBackupState() {
+  const files = getLocalDataPackageFiles();
+  const localRecordCount = exportEncryptedEntries().length;
+  const recentBackup = files[0] ? {
+    ...files[0],
+    exportedAtText: formatBackupTime(files[0].exportedAt),
+  } : null;
+  return {
+    recentBackup,
+    localBackupFileCount: files.length,
+    localRecordCount,
+    backupAdviceText: recentBackup
+      ? `最近备份 ${recentBackup.exportedAtText}，共 ${recentBackup.recordCount || 0} 条记录`
+      : localRecordCount
+        ? "还没有本地备份，建议先导出 .suxx"
+        : "还没有记录，之后可在这里导出 .suxx",
+  };
+}
+
+function createImportPackageSummary(dataPackage, fileName) {
+  return {
+    fileName,
+    recordCount: Number(dataPackage && dataPackage.recordCount) || 0,
+    exportedAt: dataPackage && dataPackage.exportedAt || "",
+    exportedAtText: formatBackupTime(dataPackage && dataPackage.exportedAt),
+    version: dataPackage && dataPackage.version || "",
+  };
+}
+
+function formatBackupTime(value) {
+  if (!value) return "未知时间";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "未知时间";
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")} ${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 function calculateTextByteLength(text) {
@@ -680,10 +819,6 @@ function rememberLocalDataPackageFile(file) {
     exportedAt: file.exportedAt || new Date().toISOString(),
   });
   wx.setStorageSync(LOCAL_DATA_PACKAGE_FILES_KEY, files);
-}
-
-function getLatestLocalDataPackageFile() {
-  return getLocalDataPackageFiles()[0] || null;
 }
 
 function getLocalDataPackageFiles() {

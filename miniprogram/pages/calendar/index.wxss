@@ -48,6 +48,44 @@
   box-shadow: none;
 }
 
+.filter-chip-row {
+  width: 100%;
+  margin-top: 22rpx;
+  white-space: nowrap;
+}
+
+.filter-chip-track {
+  display: inline-flex;
+  gap: 14rpx;
+  min-width: 100%;
+}
+
+.filter-chip {
+  min-height: 52rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  color: #75685f;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1rpx solid rgba(222, 199, 174, 0.58);
+  font-size: 23rpx;
+  font-weight: 700;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.filter-chip.is-active {
+  color: #477458;
+  background: rgba(111, 177, 132, 0.14);
+  border-color: rgba(111, 177, 132, 0.38);
+  box-shadow: 0 8rpx 16rpx rgba(111, 177, 132, 0.1);
+}
+
+.filter-chip:active,
+.month-switch:active {
+  transform: scale(0.96);
+}
+
 .calendar-top {
   padding: 0 0 14rpx;
   display: flex;
@@ -270,8 +308,11 @@
   min-width: 0;
   padding: 24rpx 24rpx 22rpx;
   border-radius: 20rpx;
-  background: rgba(255, 252, 247, 0.78);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 248, 239, 0.7)),
+    rgba(255, 252, 247, 0.78);
   border: 1rpx solid rgba(222, 199, 174, 0.58);
+  box-shadow: 0 8rpx 18rpx rgba(118, 86, 56, 0.035);
 }
 
 .entry-card-head {
@@ -353,6 +394,14 @@
   border-radius: 22rpx;
 }
 
+.entry-action-row {
+  margin-top: 18rpx;
+  display: flex;
+  gap: 14rpx;
+  flex-wrap: wrap;
+}
+
+.edit-text-button,
 .delete-text-button {
   margin-top: 18rpx;
   width: 128rpx;
@@ -364,4 +413,19 @@
   font-size: 22rpx;
   font-weight: 700;
   text-align: center;
+}
+
+.entry-action-row .edit-text-button,
+.entry-action-row .delete-text-button {
+  margin-top: 0;
+}
+
+.edit-text-button {
+  color: #477458;
+  background: rgba(111, 177, 132, 0.1);
+}
+
+.edit-text-button:active,
+.delete-text-button:active {
+  transform: scale(0.96);
 }

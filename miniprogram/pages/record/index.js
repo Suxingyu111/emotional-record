@@ -6,7 +6,7 @@ const { syncTabBar } = require("../../utils/tabBar");
 const { hiddenModal, showPageModal, hidePageModal, updatePageModalInput, showUnlockModal, resolveUnlockModal } = require("../../utils/sixuModal");
 const { showForgotPasscode, handlePasscodeRecoveryConfirm } = require("../../utils/passcodeRecovery");
 const { getPrivacyAccepted, acceptPrivacy, getCustomMoods, getCustomScenes, getSettings, addCustomScene, promptUnlock, requestUnlock, requestBiometricUnlock, setLockPasscode, unlockWithPasscode } = require("../../services/local");
-const { addEntry } = require("../../services/entries");
+const { addEntry, listEntries } = require("../../services/entries");
 
 const LAUNCH_COVER_DURATION = 1200;
 const INITIAL_MOOD_CARDS = prepareMoodCards(MOODS);
@@ -20,6 +20,7 @@ Page({
     moodPages: buildMoodPages(INITIAL_MOOD_CARDS),
     moodPageIndex: 0,
     scenes: assignSceneToneClasses(SCENES, []),
+    recentSceneChips: [],
     selectedMoodKey: "calm",
     selectedSceneKeys: [],
     text: "",
@@ -32,6 +33,7 @@ Page({
     modalAction: "",
     modalInput: "",
     toastMessage: "",
+    showSaveActions: false,
     showLaunchCover: false,
   },
 
@@ -42,11 +44,13 @@ Page({
     this.refreshCatalogs();
   },
 
-  onShow() {
+  async onShow() {
     syncTabBar(this, 0);
     this.refreshToday();
     this.refreshCatalogs();
-    this.ensureUnlocked();
+    const unlocked = await this.ensureUnlocked();
+    if (unlocked === false) return;
+    this.refreshRecentScenes();
   },
 
   onHide() {
@@ -102,7 +106,7 @@ Page({
   },
 
   ensureUnlocked() {
-    promptUnlock(this);
+    return promptUnlock(this);
   },
 
   ensurePrivacyAccepted() {
@@ -155,12 +159,13 @@ Page({
     this.setData({
       selectedSceneKeys: selected,
       scenes: buildSceneChips(selected),
+      recentSceneChips: buildRecentSceneChips(this.recentSceneSource || [], selected),
     });
   },
 
   onInput(event) {
     const text = normalizeJournalText(event.detail.value);
-    this.setData({ text, textLength: text.length });
+    this.setData({ text, textLength: text.length, showSaveActions: false });
   },
 
   unlock() {
@@ -255,6 +260,7 @@ Page({
         const selected = this.data.selectedSceneKeys || [];
         this.setData({
           scenes: buildSceneChips(selected),
+          recentSceneChips: buildRecentSceneChips(this.recentSceneSource || [], selected),
         });
         hidePageModal(this);
         wx.showToast({ title: "已添加场景", icon: "success" });
@@ -336,10 +342,13 @@ Page({
       this.setData({
         selectedSceneKeys: [],
         scenes: buildSceneChips([]),
+        recentSceneChips: buildRecentSceneChips(this.recentSceneSource || [], []),
         text: "",
         textLength: 0,
         toastMessage: "保存好了",
+        showSaveActions: true,
       });
+      this.refreshRecentScenes();
       clearTimeout(this._toastTimer);
       this._toastTimer = setTimeout(() => {
         this.setData({ toastMessage: "" });
@@ -363,7 +372,39 @@ Page({
       textLength: 0,
       selectedSceneKeys: [],
       scenes: buildSceneChips([]),
+      recentSceneChips: buildRecentSceneChips(this.recentSceneSource || [], []),
+      showSaveActions: false,
     });
+  },
+
+  startAnotherEntry() {
+    this.setData({
+      toastMessage: "",
+      showSaveActions: false,
+      text: "",
+      textLength: 0,
+      selectedSceneKeys: [],
+      scenes: buildSceneChips([]),
+      recentSceneChips: buildRecentSceneChips(this.recentSceneSource || [], []),
+    });
+  },
+
+  viewTodayEntries() {
+    this.setData({ showSaveActions: false, toastMessage: "" });
+    wx.switchTab({ url: "/pages/calendar/index" });
+  },
+
+  async refreshRecentScenes() {
+    try {
+      const entries = await listEntries({ limit: 30 });
+      this.recentSceneSource = entries;
+      this.setData({
+        recentSceneChips: buildRecentSceneChips(entries, this.data.selectedSceneKeys || []),
+      });
+    } catch (error) {
+      this.recentSceneSource = [];
+      this.setData({ recentSceneChips: [] });
+    }
   },
 });
 
@@ -392,6 +433,29 @@ function buildMoodPages(moods) {
 
 function buildSceneChips(selectedSceneKeys) {
   return assignSceneToneClasses(mergeCustomScenes(getCustomScenes()), selectedSceneKeys);
+}
+
+function buildRecentSceneChips(entries, selectedSceneKeys) {
+  const counts = {};
+  (entries || []).forEach((entry) => {
+    (entry.sceneKeys || []).forEach((sceneKey) => {
+      if (!sceneKey) return;
+      counts[sceneKey] = (counts[sceneKey] || 0) + 1;
+    });
+  });
+  const catalog = mergeCustomScenes(getCustomScenes());
+  const byKey = {};
+  catalog.forEach((scene) => {
+    byKey[scene.key] = scene;
+  });
+  const recentScenes = Object.keys(counts)
+    .sort((left, right) => counts[right] - counts[left] || left.localeCompare(right))
+    .slice(0, 4)
+    .map((key) => ({
+      ...(byKey[key] || { key, label: key }),
+      count: counts[key],
+    }));
+  return assignSceneToneClasses(recentScenes, selectedSceneKeys || []);
 }
 
 function getMoodLevelText(score) {

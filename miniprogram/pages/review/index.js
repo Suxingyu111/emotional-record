@@ -3,9 +3,9 @@ const { promptUnlock, requestUnlock, requestBiometricUnlock, unlockWithPasscode 
 const { syncTabBar } = require("../../utils/tabBar");
 const { hiddenModal, showPageModal, hidePageModal, updatePageModalInput, showUnlockModal, resolveUnlockModal } = require("../../utils/sixuModal");
 const { showForgotPasscode, handlePasscodeRecoveryConfirm } = require("../../utils/passcodeRecovery");
-const { aggregateEntries } = require("../../utils/stats");
+const { aggregateEntries, createCombinationInsights, createYearPixelGrid } = require("../../utils/stats");
 const { getMoodByKey, getSceneByKey } = require("../../utils/domain");
-const { createDistributionRows, createDonutState, createTrendInsight, createTrendPoints, createTrendSegments } = require("../../utils/reviewCharts");
+const { createDistributionRows, createDonutState, createTrendChartState, createTrendInsight } = require("../../utils/reviewCharts");
 const { createReviewPeriodState, filterEntriesByRange, formatDeltaText, shiftReviewPeriod } = require("../../utils/reviewPeriod");
 
 const initialPeriodState = createReviewPeriodState("month", new Date());
@@ -33,6 +33,15 @@ Page({
     sceneRows: [],
     trendPoints: [],
     trendSegments: [],
+    trendChartWidthRpx: 620,
+    trendAxis: {
+      lowLabel: "0",
+      midLabel: "5",
+      highLabel: "10",
+      lowY: 62,
+      midY: 173,
+      highY: 284,
+    },
     metricDeltas: {
       recordCount: "0",
       activeDays: "0",
@@ -44,6 +53,9 @@ Page({
       volatilityCount: "is-neutral",
     },
     trendInsight: "",
+    comboInsights: [],
+    yearPixels: [],
+    currentYear: new Date().getFullYear(),
     donutGradient: "conic-gradient(#E6DED3 0deg 360deg)",
     donutTopLabel: "还没有",
     donutTopPercent: "0%",
@@ -86,7 +98,7 @@ Page({
       const periodState = createReviewPeriodState(this.data.period, this.data.periodAnchor || formatDate(new Date()));
       const stats = aggregateEntries(filterEntriesByRange(entries, periodState.range));
       const previousStats = aggregateEntries(filterEntriesByRange(entries, periodState.previousRange));
-      this.applyStats(stats, previousStats, periodState);
+      this.applyStats(stats, previousStats, periodState, entries);
     } catch (error) {
       const periodState = createReviewPeriodState(this.data.period, this.data.periodAnchor || formatDate(new Date()));
       this.applyStats(aggregateEntries([]), aggregateEntries([]), periodState);
@@ -95,23 +107,28 @@ Page({
     }
   },
 
-  applyStats(stats, previousStats, periodState) {
+  applyStats(stats, previousStats, periodState, entries) {
     const safeStats = stats || aggregateEntries([]);
     const safePreviousStats = previousStats || aggregateEntries([]);
     const safePeriodState = periodState || createReviewPeriodState(this.data.period, this.data.periodAnchor || formatDate(new Date()));
     const moodRows = createDistributionRows(safeStats.moodDistribution, resolveMoodLabels(safeStats.moodLabels, safeStats.moodDistribution), { maxRows: 5 });
     const sceneRows = createDistributionRows(safeStats.sceneDistribution, resolveSceneLabels(safeStats.sceneLabels, safeStats.sceneDistribution), { maxRows: 6, colorOffset: 1 });
     const donutState = createDonutState(moodRows);
-    const trendPoints = createTrendPoints(safeStats.trend);
+    const trendChart = createTrendChartState(safeStats.trend);
     this.setData(Object.assign({}, safePeriodState, {
       stats: safeStats,
       moodRows,
       sceneRows,
-      trendPoints,
-      trendSegments: createTrendSegments(trendPoints),
+      trendPoints: trendChart.points,
+      trendSegments: trendChart.segments,
+      trendChartWidthRpx: trendChart.widthRpx,
+      trendAxis: trendChart.axis,
       metricDeltas: createMetricDeltas(safeStats, safePreviousStats),
       metricDeltaTones: createMetricDeltaTones(safeStats, safePreviousStats),
       trendInsight: createTrendInsight(safeStats.trend, safeStats.volatilityCount),
+      comboInsights: createCombinationInsights(entries || [], { maxRows: 3 }),
+      yearPixels: createYearPixelGrid(entries || [], new Date().getFullYear()),
+      currentYear: new Date().getFullYear(),
       donutGradient: donutState.gradient,
       donutTopLabel: donutState.topLabel,
       donutTopPercent: donutState.topPercentText,
@@ -186,7 +203,7 @@ Page({
   },
 
   clearSensitiveDataForLock() {
-    this.applyStats(aggregateEntries([]), aggregateEntries([]));
+    this.applyStats(aggregateEntries([]), aggregateEntries([]), null, []);
   },
 });
 

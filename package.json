@@ -5,6 +5,10 @@
   "description": "私叙心情本・纯私密情绪日志微信小程序",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "check": "node scripts/check-project.js"
+    "check": "node scripts/check-project.js",
+    "verify:design-plan": "node scripts/verify-design-plan-coverage.js",
+    "sync:upload": "node scripts/sync-upload-package.js",
+    "verify:devtools": "node scripts/verify-devtools-runtime.js",
+    "verify:acceptance": "node scripts/verify-acceptance.js"
   }
 }

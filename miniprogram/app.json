@@ -2,6 +2,7 @@
   "pages": [
     "pages/record/index",
     "pages/calendar/index",
+    "pages/record-edit/index",
     "pages/review/index",
     "pages/privacy/index",
     "pages/profile/index"

@@ -220,35 +220,30 @@
   "backgrounds": [
     {
       "name": "page-morning",
-      "png": "miniprogram/images/sixu/backgrounds/page-morning.png",
       "svg": "miniprogram/images/sixu/backgrounds/svg/page-morning.svg",
       "size": "750x1624",
       "transparent": false
     },
     {
       "name": "header-ribbon",
-      "png": "miniprogram/images/sixu/backgrounds/header-ribbon.png",
       "svg": "miniprogram/images/sixu/backgrounds/svg/header-ribbon.svg",
       "size": "686x292",
       "transparent": false
     },
     {
       "name": "empty-state",
-      "png": "miniprogram/images/sixu/backgrounds/empty-state.png",
       "svg": "miniprogram/images/sixu/backgrounds/svg/empty-state.svg",
       "size": "560x360",
       "transparent": false
     },
     {
       "name": "modal-soft",
-      "png": "miniprogram/images/sixu/backgrounds/modal-soft.png",
       "svg": "miniprogram/images/sixu/backgrounds/svg/modal-soft.svg",
       "size": "640x420",
       "transparent": false
     },
     {
       "name": "journal-paper",
-      "png": "miniprogram/images/sixu/backgrounds/journal-paper.png",
       "svg": "miniprogram/images/sixu/backgrounds/svg/journal-paper.svg",
       "size": "686x380",
       "transparent": false

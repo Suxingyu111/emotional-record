@@ -1,4 +1,11 @@
 const CHART_COLORS = ["#8EA4B8", "#A8BFA3", "#E7C19F", "#C9B8CA", "#E5D0A5", "#A7C6C2"];
+const TREND_CHART_MIN_WIDTH_RPX = 620;
+const TREND_CHART_POINT_STEP_RPX = 88;
+const TREND_CHART_LEFT_RPX = 56;
+const TREND_CHART_RIGHT_RPX = 22;
+const TREND_CHART_BOTTOM_RPX = 62;
+const TREND_CHART_PLOT_HEIGHT_RPX = 222;
+const TREND_CHART_POINT_INSET_RPX = 32;
 
 function createDistributionRows(distribution, labels, options) {
   const maxRows = options && options.maxRows ? options.maxRows : 6;
@@ -70,9 +77,13 @@ function createDonutState(rows) {
 function createTrendPoints(trend) {
   const source = trend || [];
   const featuredIndex = findFeaturedTrendIndex(source);
+  const axis = createTrendAxis(source);
+  const widthRpx = createTrendChartWidth(source.length);
+  const plotWidth = getTrendPlotWidth(widthRpx);
   return source.map((item, index) => {
     const score = Number(item.score || 0);
     const chartScore = scoreToChartScore(score);
+    const position = scoreToPosition(chartScore, axis);
     return {
       date: item.date,
       label: formatTrendLabel(item.date),
@@ -80,7 +91,9 @@ function createTrendPoints(trend) {
       score,
       chartScore,
       scoreText: formatScore(chartScore),
-      bottom: scoreToBottom(score),
+      bottom: position.bottomPercent,
+      x: pointIndexToX(index, source.length, plotWidth),
+      y: position.y,
       featured: index === featuredIndex,
       tone: score >= 1 ? "is-positive" : score <= -1 ? "is-low" : "is-neutral",
     };
@@ -90,24 +103,35 @@ function createTrendPoints(trend) {
 function createTrendSegments(points) {
   const safePoints = points || [];
   if (safePoints.length < 2) return [];
-  const step = 100 / (safePoints.length - 1);
   return safePoints.slice(0, -1).map((point, index) => {
     const next = safePoints[index + 1];
-    const left = index * step;
-    const bottom = Number(point.bottom || 0);
-    const nextBottom = Number(next.bottom || 0);
-    const deltaY = nextBottom - bottom;
-    const angle = Math.atan2(-deltaY * 2.15, step) * (180 / Math.PI);
-    const scaledDeltaY = deltaY * 0.46;
-    const width = Math.sqrt((step * step) + (scaledDeltaY * scaledDeltaY));
+    const left = Number(point.x || 0);
+    const bottom = Number(point.y || 0);
+    const deltaX = Number(next.x || 0) - left;
+    const deltaY = Number(next.y || 0) - bottom;
+    const angle = Math.atan2(-deltaY, deltaX) * (180 / Math.PI);
+    const width = Math.sqrt((deltaX * deltaX) + (deltaY * deltaY));
     return {
       key: `${point.date}-${next.date}`,
-      left: roundAngle(left),
-      bottom: roundAngle(bottom),
-      width: roundAngle(width),
+      left: roundNumber(left),
+      bottom: roundNumber(bottom),
+      width: roundNumber(width),
       angle: roundAngle(angle),
     };
   });
+}
+
+function createTrendChartState(trend) {
+  const source = trend || [];
+  const axis = createTrendAxis(source);
+  const widthRpx = createTrendChartWidth(source.length);
+  const points = createTrendPoints(source);
+  return {
+    widthRpx,
+    axis,
+    points,
+    segments: createTrendSegments(points),
+  };
 }
 
 function createTrendInsight(trend, volatilityCount) {
@@ -126,14 +150,72 @@ function createTrendInsight(trend, volatilityCount) {
   return volatility > 0 ? `${prefix}，其中有 ${volatility} 次明显起伏。` : `${prefix}，暂未出现明显起伏。`;
 }
 
-function scoreToBottom(score) {
-  const clamped = Math.max(-2, Math.min(2, score));
-  return Math.round(((clamped + 2) / 4) * 78 + 11);
+function scoreToChartScore(score) {
+  const value = Number(score || 0);
+  return roundNumber(((value + 3) / 6) * 10);
 }
 
-function scoreToChartScore(score) {
-  const clamped = Math.max(-2, Math.min(2, Number(score || 0)));
-  return Math.round((((clamped + 2) / 4) * 10) * 10) / 10;
+function createTrendAxis(trend) {
+  const values = (trend || []).map((item) => scoreToChartScore(Number(item && item.score || 0)));
+  const minValue = values.length ? Math.min.apply(null, values) : 0;
+  const maxValue = values.length ? Math.max.apply(null, values) : 10;
+  const min = minValue < 0 ? niceFloor(minValue) : 0;
+  const max = niceCeil(maxValue);
+  const mid = (min + max) / 2;
+  return {
+    min,
+    mid,
+    max,
+    lowLabel: formatScore(min),
+    midLabel: formatScore(mid),
+    highLabel: formatScore(max),
+    lowY: TREND_CHART_BOTTOM_RPX,
+    midY: TREND_CHART_BOTTOM_RPX + TREND_CHART_PLOT_HEIGHT_RPX / 2,
+    highY: TREND_CHART_BOTTOM_RPX + TREND_CHART_PLOT_HEIGHT_RPX,
+  };
+}
+
+function scoreToPosition(score, axis) {
+  const min = Number(axis && axis.min || 0);
+  const max = Number(axis && axis.max || 10);
+  const range = max - min || 1;
+  const ratio = Math.max(0, Math.min(1, (Number(score || 0) - min) / range));
+  const y = TREND_CHART_BOTTOM_RPX + ratio * TREND_CHART_PLOT_HEIGHT_RPX;
+  return {
+    y: roundNumber(y),
+    bottomPercent: roundNumber(((y - TREND_CHART_BOTTOM_RPX) / TREND_CHART_PLOT_HEIGHT_RPX) * 100),
+  };
+}
+
+function createTrendChartWidth(length) {
+  if (!length || length <= 7) return TREND_CHART_MIN_WIDTH_RPX;
+  return Math.max(TREND_CHART_MIN_WIDTH_RPX, TREND_CHART_LEFT_RPX + TREND_CHART_RIGHT_RPX + (length - 1) * TREND_CHART_POINT_STEP_RPX + TREND_CHART_POINT_INSET_RPX * 2);
+}
+
+function getTrendPlotWidth(widthRpx) {
+  return Math.max(1, Number(widthRpx || TREND_CHART_MIN_WIDTH_RPX) - TREND_CHART_LEFT_RPX - TREND_CHART_RIGHT_RPX);
+}
+
+function pointIndexToX(index, length, plotWidth) {
+  if (!length || length === 1) {
+    return roundNumber(TREND_CHART_LEFT_RPX + plotWidth / 2);
+  }
+  const usableWidth = Math.max(1, plotWidth - TREND_CHART_POINT_INSET_RPX * 2);
+  return roundNumber(TREND_CHART_LEFT_RPX + TREND_CHART_POINT_INSET_RPX + (index / (length - 1)) * usableWidth);
+}
+
+function niceCeil(value) {
+  const numeric = Number(value || 0);
+  if (numeric <= 0) return 10;
+  if (numeric < 9.5) return 10;
+  if (numeric <= 10) return 12;
+  return Math.ceil((numeric + 1) / 5) * 5;
+}
+
+function niceFloor(value) {
+  const numeric = Number(value || 0);
+  if (numeric >= 0) return 0;
+  return Math.floor((numeric - 1) / 5) * 5;
 }
 
 function findFeaturedTrendIndex(trend) {
@@ -168,9 +250,14 @@ function roundAngle(value) {
   return Math.round(value * 10) / 10;
 }
 
+function roundNumber(value) {
+  return Math.round(value * 10) / 10;
+}
+
 module.exports = {
   createDistributionRows,
   createDonutState,
+  createTrendChartState,
   createTrendInsight,
   createTrendPoints,
   createTrendSegments,

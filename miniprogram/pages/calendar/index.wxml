@@ -35,6 +35,18 @@
     </view>
   </view>
 
+  <scroll-view class="filter-chip-row" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="filter-chip-track">
+      <view
+        wx:for="{{filterOptions}}"
+        wx:key="key"
+        class="filter-chip {{activeFilterKey === item.key ? 'is-active' : ''}}"
+        data-filter="{{item.key}}"
+        bindtap="changeFilter"
+      >{{item.label}}</view>
+    </view>
+  </scroll-view>
+
   <view class="soft-panel calendar-panel">
     <view class="calendar-top">
       <button class="month-switch" data-offset="-1" bindtap="changeMonth">‹</button>
@@ -107,9 +119,10 @@
           </view>
           <view wx:if="{{item.plainText}}" class="entry-text">{{item.plainText}}</view>
           <view wx:if="{{!item.plainText}}" class="entry-text muted">无文字记录</view>
-          <button class="delete-text-button" data-id="{{item._id}}" bindtap="deleteEntry" aria-label="删除记录">
-            删除记录
-          </button>
+          <view class="entry-action-row">
+            <button class="edit-text-button" data-id="{{item._id}}" bindtap="editEntry" aria-label="编辑记录">编辑</button>
+            <button class="delete-text-button" data-id="{{item._id}}" bindtap="deleteEntry" aria-label="删除记录">删除记录</button>
+          </view>
         </view>
       </view>
     </view>

@@ -21,6 +21,11 @@ Page({
     selectedDate: "",
     selectedDateLabel: "",
     selectedWeekdayLabel: "",
+    filterOptions: [
+      { key: "all", label: "全部" },
+      { key: "text", label: "有文字" },
+    ],
+    activeFilterKey: "all",
     loading: false,
     locked: false,
     modal: hiddenModal(),
@@ -55,12 +60,14 @@ Page({
     try {
       const sceneCatalog = mergeCustomScenes(getCustomScenes());
       const entries = (await listEntries({ limit: 1000 })).map((entry) => decorateEntry(entry, sceneCatalog));
-      const monthEntries = this.filterEntriesForMonth(entries, this.data.month);
+      const filteredEntries = this.filterEntriesByActiveFilter(entries);
+      const monthEntries = this.filterEntriesForMonth(filteredEntries, this.data.month);
       this.setData({
         entries,
+        filterOptions: buildFilterOptions(entries, sceneCatalog),
         monthRecordCount: monthEntries.length,
-        selectedEntries: this.filterEntriesForDate(entries, this.data.selectedDate),
-        days: this.buildCalendar(entries),
+        selectedEntries: this.filterEntriesForDate(filteredEntries, this.data.selectedDate),
+        days: this.buildCalendar(filteredEntries),
       });
     } catch (error) {
       wx.showToast({ title: "读取记录失败", icon: "none" });
@@ -94,12 +101,25 @@ Page({
     const date = event.currentTarget.dataset.date;
     if (!date) return;
     this.setData({ selectedDate: date }, () => {
+      const filteredEntries = this.filterEntriesByActiveFilter(this.data.entries);
       this.setData({
         selectedDateLabel: formatShortDateLabel(date),
         selectedWeekdayLabel: formatSelectedWeekdayLabel(date),
-        days: this.buildCalendar(this.data.entries),
-        selectedEntries: this.filterEntriesForDate(this.data.entries, date),
+        days: this.buildCalendar(filteredEntries),
+        selectedEntries: this.filterEntriesForDate(filteredEntries, date),
       });
+    });
+  },
+
+  changeFilter(event) {
+    const key = event.currentTarget.dataset.filter || "all";
+    const filteredEntries = this.filterEntriesByActiveFilter(this.data.entries, key);
+    const monthEntries = this.filterEntriesForMonth(filteredEntries, this.data.month);
+    this.setData({
+      activeFilterKey: key,
+      monthRecordCount: monthEntries.length,
+      selectedEntries: this.filterEntriesForDate(filteredEntries, this.data.selectedDate),
+      days: this.buildCalendar(filteredEntries),
     });
   },
 
@@ -136,6 +156,20 @@ Page({
     return (entries || []).filter((entry) => String(entry.date || "").startsWith(month));
   },
 
+  filterEntriesByActiveFilter(entries, filterKey) {
+    const key = filterKey || this.data.activeFilterKey || "all";
+    if (key === "text") return (entries || []).filter((entry) => Boolean(entry.plainText));
+    if (key.startsWith("mood:")) {
+      const moodKey = key.slice(5);
+      return (entries || []).filter((entry) => entry.moodKey === moodKey);
+    }
+    if (key.startsWith("scene:")) {
+      const sceneKey = key.slice(6);
+      return (entries || []).filter((entry) => (entry.sceneKeys || []).indexOf(sceneKey) >= 0);
+    }
+    return entries || [];
+  },
+
   deleteEntry(event) {
     const id = event.currentTarget.dataset.id;
     this.setData({ pendingDeleteId: id });
@@ -147,6 +181,12 @@ Page({
       confirmText: "确认删除",
       confirmType: "danger",
     });
+  },
+
+  editEntry(event) {
+    const id = event.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/record-edit/index?id=${encodeURIComponent(id)}` });
   },
 
   goRecord() {
@@ -262,6 +302,28 @@ function formatShortDateLabel(value) {
     return "";
   }
   return `${parts[1]}月${parts[2]}日`;
+}
+
+function buildFilterOptions(entries, sceneCatalog) {
+  const options = [
+    { key: "all", label: "全部" },
+    { key: "text", label: "有文字" },
+  ];
+  const moodSeen = {};
+  const sceneSeen = {};
+  (entries || []).forEach((entry) => {
+    if (entry.moodKey && !moodSeen[entry.moodKey]) {
+      moodSeen[entry.moodKey] = true;
+      options.push({ key: `mood:${entry.moodKey}`, label: entry.moodLabel || entry.moodKey });
+    }
+    (entry.sceneKeys || []).forEach((sceneKey) => {
+      if (sceneSeen[sceneKey]) return;
+      sceneSeen[sceneKey] = true;
+      const scene = (sceneCatalog || []).find((item) => item.key === sceneKey);
+      options.push({ key: `scene:${sceneKey}`, label: scene ? scene.label : sceneKey });
+    });
+  });
+  return options.slice(0, 12);
 }
 
 function formatSelectedWeekdayLabel(value) {

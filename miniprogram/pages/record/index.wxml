@@ -104,6 +104,20 @@
     <view class="section-heading">
       <view class="section-title">它出现在哪里</view>
     </view>
+    <view wx:if="{{recentSceneChips.length}}" class="recent-scene-row">
+      <view class="recent-scene-label">最近常用</view>
+      <view class="recent-scene-list">
+        <view
+          wx:for="{{recentSceneChips}}"
+          wx:key="key"
+          class="scene-chip recent-scene-chip {{item.toneClass}} {{item.selected ? 'is-selected' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="toggleScene"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
     <view class="scene-grid">
       <view
         wx:for="{{scenes}}"
@@ -135,6 +149,10 @@
 
   <view class="save-bar">
     <button class="primary-button save-button" loading="{{saving}}" bindtap="saveEntry">保存</button>
+    <view wx:if="{{showSaveActions}}" class="save-follow-actions">
+      <button class="secondary-button save-follow-button" bindtap="startAnotherEntry">再记一条</button>
+      <button class="secondary-button save-follow-button" bindtap="viewTodayEntries">查看今天</button>
+    </view>
   </view>
 
   <view class="record-bottom-spacer"></view>

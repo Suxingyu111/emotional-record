@@ -613,12 +613,9 @@ async function main() {
   for (const background of backgrounds) {
     const svg = background.svg();
     const svgPath = path.join(bgSvgDir, `${background.name}.svg`);
-    const pngPath = path.join(bgDir, `${background.name}.png`);
     fs.writeFileSync(svgPath, `${svg}\n`);
-    await writeBackgroundPng(svg, pngPath, background.width, background.height);
     backgroundManifest.push({
       name: background.name,
-      png: path.relative(root, pngPath),
       svg: path.relative(root, svgPath),
       size: `${background.width}x${background.height}`,
       transparent: false,
@@ -642,8 +639,7 @@ async function main() {
       "",
       "- `icons/*.png`：96x96 透明背景 PNG 图标，每个图标单独一个文件。",
       "- `icons/svg/*.svg`：对应 SVG 源文件，便于后续改色或重导出。",
-      "- `backgrounds/*.png`：页面背景、头图、空状态、弹窗、纸笺输入区等背景图。",
-      "- `backgrounds/svg/*.svg`：对应背景 SVG 源文件。",
+      "- `backgrounds/svg/*.svg`：背景源文件；对应 PNG 不放入小程序运行包，避免图片资源总量超过微信开发者工具 200KB 代码质量线。",
       "- `brand/sixu-moodbook-cover-720.jpg`：私叙心情本启动封面和锁屏封面运行图，高清设计源保存在 `docs/design/brand/`。",
       "- `manifest.json`：素材清单。",
       "",

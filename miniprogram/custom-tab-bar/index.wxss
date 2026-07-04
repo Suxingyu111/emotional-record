@@ -6,10 +6,13 @@
   z-index: 900;
   padding: 0 0 calc(8rpx + env(safe-area-inset-bottom));
   background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0) 34%),
     linear-gradient(180deg, rgba(255, 253, 248, 0.72) 0%, rgba(255, 253, 248, 0.96) 48%, rgba(255, 253, 248, 0.99) 100%),
     #fffdf8;
   border-top: 1rpx solid rgba(231, 219, 207, 0.58);
-  box-shadow: 0 -10rpx 28rpx rgba(122, 91, 62, 0.045);
+  box-shadow:
+    0 -14rpx 34rpx rgba(122, 91, 62, 0.06),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: blur(24rpx) saturate(1.06);
   backdrop-filter: blur(24rpx) saturate(1.06);
 }
@@ -49,8 +52,14 @@
   width: 76rpx;
   height: 76rpx;
   opacity: 0.68;
+  transition: opacity 180ms ease, transform 180ms ease;
 }
 
 .tab-item.is-active .tab-icon {
   opacity: 1;
+  transform: translateY(-2rpx);
+}
+
+.tab-item:active .tab-icon {
+  transform: scale(0.94);
 }

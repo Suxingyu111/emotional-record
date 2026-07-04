@@ -19,10 +19,16 @@ button {
   margin: 0;
   line-height: inherit;
   border-radius: 0;
+  transition: transform 140ms ease, opacity 140ms ease;
 }
 
 button::after {
   border: none;
+}
+
+button:active {
+  transform: scale(0.985);
+  opacity: 0.9;
 }
 
 .page {
@@ -68,11 +74,15 @@ button::after {
 }
 
 .soft-panel {
-  background: rgba(255, 255, 255, 0.7);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 253, 248, 0.7)),
+    rgba(255, 255, 255, 0.7);
   border: 1.5rpx solid rgba(239, 222, 198, 0.92);
-  border-radius: 20rpx;
+  border-radius: 22rpx;
   padding: 24rpx;
-  box-shadow: 0 8rpx 18rpx rgba(118, 86, 56, 0.035);
+  box-shadow:
+    0 12rpx 30rpx rgba(118, 86, 56, 0.055),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.82);
 }
 
 .primary-button {
@@ -85,7 +95,9 @@ button::after {
   font-size: 30rpx;
   font-weight: 700;
   text-align: center;
-  box-shadow: 0 10rpx 22rpx rgba(242, 111, 94, 0.18);
+  box-shadow:
+    0 14rpx 26rpx rgba(242, 111, 94, 0.2),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.26);
 }
 
 .secondary-button {
@@ -97,6 +109,7 @@ button::after {
   background: rgba(255, 252, 247, 0.92);
   font-weight: 700;
   text-align: center;
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.76);
 }
 
 .danger-button {
@@ -107,6 +120,7 @@ button::after {
   background: linear-gradient(135deg, #9c4f45, #be6657);
   font-weight: 700;
   text-align: center;
+  box-shadow: 0 12rpx 24rpx rgba(156, 79, 69, 0.16);
 }
 
 .empty-state {
@@ -115,7 +129,9 @@ button::after {
   border-radius: 20rpx;
   color: #8a7a70;
   line-height: 1.7;
-  background: rgba(255, 255, 255, 0.64);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 248, 236, 0.58)),
+    rgba(255, 255, 255, 0.64);
 }
 
 .action-empty {
@@ -285,10 +301,16 @@ button::after {
 
 .lock-card {
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
+  max-width: 560rpx;
+  padding: 30rpx 28rpx 28rpx;
+  border: 1.5rpx solid rgba(239, 222, 198, 0.9);
+  border-radius: 30rpx;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 253, 248, 0.72)),
+    rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 14rpx 34rpx rgba(118, 86, 56, 0.07),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.86);
 }
 
 .lock-brand {
@@ -337,7 +359,7 @@ button::after {
 }
 
 .input-placeholder {
-  color: #a39489;
+  color: #95877d;
 }
 
 .asset-icon {
